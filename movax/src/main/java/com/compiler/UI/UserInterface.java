@@ -9,7 +9,6 @@ public class UserInterface {
 
     public static void main(String[] args) {
         Escaner esc = new Escaner("""
-                #include <stdio.h>
                 int main(){
                     int x = 90;
                     

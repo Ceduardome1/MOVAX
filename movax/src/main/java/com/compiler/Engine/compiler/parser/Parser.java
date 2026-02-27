@@ -50,15 +50,27 @@ public class Parser {
         // agarrar el primer token del escaneado
         this.Tok = this.tokens.get(iterator).getTokenType();
 
-        // Manejo opcional de HASH #include
-        if (this.Tok == TokenType.HASH) 
-            nodoPadre.agregarHijo(IMPORTS());
-
         // Declaración de funciones
         while (esReturnable(this.Tok)) 
             nodoPadre.agregarHijo(FUNCION());
 
         return nodoPadre;
+    }
+    private NodoParseTree LISTA_FUNCIONES() {
+        NodoParseTree lista = new NodoParseTree("LISTA_FUNCIONES");
+
+        if (Tok == null) 
+            return null;
+
+        // FIRST(FUNCION)
+        if (esReturnable(Tok)) {
+            lista.agregarHijo(FUNCION());
+            lista.agregarHijo(LISTA_FUNCIONES());
+            return lista;
+        }   
+
+        // Producción ε
+        return new NodoParseTree("ε");
     }
 
     private NodoParseTree FUNCION()  {
@@ -83,50 +95,53 @@ public class Parser {
         return funcionNodo;
 
     }
+    private NodoParseTree INSTRUCCION() {
 
-   private NodoParseTree INSTRUCCION() {
+        NodoParseTree nodo = new NodoParseTree("INSTRUCCION");
 
-        System.out.println("\n--------- INSTRUCCION -----------");
-        System.out.println(">>> Token actual al iniciar INSTRUCCION: " + this.Tok);
-        NodoParseTree nodoInstruccion = new NodoParseTree("INSTRUCCION");
+        // Caso ε
+        if (Tok == TokenType.RBRACE || Tok == TokenType.EOF)
+            return new NodoParseTree("ε");
 
-        if (this.Tok == TokenType.RBRACE || this.Tok == TokenType.EOF) 
-            return nodoInstruccion;        
-
-        // DECLARACION
-        if (esTipo(this.Tok)) {
-            nodoInstruccion.agregarHijo(DECLARACION());
-            nodoInstruccion.agregarHijo(eat(TokenType.SEMICOLON));
+        // Parte izquierda
+        if (esTipo(Tok)) {
+            nodo.agregarHijo(DECLARACION());l
+            nodo.agregarHijo(eat(TokenType.SEMICOLON));
         }
-        // LLAMADA FUNCION
-        else if (esFuncion(this.Tok)){ 
-            nodoInstruccion.agregarHijo(CALL());
-            nodoInstruccion.agregarHijo(eat(TokenType.SEMICOLON));
+        else if (Tok == TokenType.LBRACE) {
+            nodo.agregarHijo(BLOQUE());
         }
-        // ASIGNACION
-        else if (this.Tok == TokenType.IDENTIFIER) {
-            nodoInstruccion.agregarHijo(ASIGNACION());
-            // ASIGNACION ya consume el SEMICOLON, no lo vuelvas a comer aquí
+        else if (esFuncion(Tok)) {
+            nodo.agregarHijo(CALL());
+            nodo.agregarHijo(eat(TokenType.SEMICOLON));
         }
-        // FOR
-        else if (this.Tok == TokenType.FOR) {
-            nodoInstruccion.agregarHijo(FOR());
-            // FOR no termina con SEMICOLON
+        else if (Tok == TokenType.IDENTIFIER) {
+            nodo.agregarHijo(ASIGNACION());
         }
-        // IF
-        else if (this.Tok == TokenType.IF) {
-            nodoInstruccion.agregarHijo(IF());
-            // IF no termina con SEMICOLON
+        else if (Tok == TokenType.FOR) {
+            nodo.agregarHijo(FOR());
+        }
+        else if (Tok == TokenType.IF) {
+            nodo.agregarHijo(IF());
         }
         else {
-            System.out.println("\nÁrbol parcial actual: " + this.arbolSintactico.imprimirArbol());
-            System.err.println("Error: Token inesperado en INSTRUCCION: " + this.Tok);
+            System.err.println("Token inesperado en INSTRUCCION: " + this.Tok);
             this.ParserError = true;
             return null;
         }
-        System.out.println("<<<<<<< FIN INSTRUCCION >>>>>>>>");
-        
-        return INSTRUCCION();
+
+        nodo.agregarHijo(INSTRUCCION());
+
+        return nodo;
+    }
+    private NodoParseTree BLOQUE() {
+        NodoParseTree bloqueNodo = new NodoParseTree("BLOQUE");
+
+        bloqueNodo.agregarHijo(eat(TokenType.LBRACE));
+        bloqueNodo.agregarHijo(INSTRUCCION());
+        bloqueNodo.agregarHijo(eat(TokenType.RBRACE));
+
+        return bloqueNodo;
     }
 
     private NodoParseTree IF() {
