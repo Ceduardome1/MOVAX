@@ -1,7 +1,6 @@
 package com.compiler.Engine.compiler.escaner;
 
 import java.util.LinkedList;
-import java.util.List;
 import java.util.Map;
 
 
@@ -337,7 +336,7 @@ public class Escaner {
                     i++;
                 }
                 else {
-                    Tokens.add(new Token(TokenType.MUL, Token.toString()));
+                    Tokens.add(new Token(TokenType.ASTERISK, Token.toString()));
                 }
 
 
@@ -429,6 +428,12 @@ public class Escaner {
                 i++;
                 continue;
             }
+            if (c == ',') {
+                Tokens.add(new Token(TokenType.COMMA, ","));
+                i++;
+                continue;
+            }
+           
 
             if (c == '"') {
 
@@ -470,6 +475,11 @@ public class Escaner {
 
             if (c == '#') {
                 Tokens.add(new Token(TokenType.HASH, "#"));
+                i++;
+                continue;
+            }
+            if (c == '&') {
+                Tokens.add(new Token(TokenType.AMPERSAND, "&"));
                 i++;
                 continue;
             }

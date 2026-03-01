@@ -9,32 +9,77 @@ public class UserInterface {
 
     public static void main(String[] args) {
         Escaner esc = new Escaner("""
-                int main(){
-                    int x = 90;
+                
+                int sumaArreglo(int arr[], int size);
+                void llenarArreglo(int arr[], int size);
+                void imprimirArreglo(int arr[], int size);
+                int buscarMayor(int arr[], int size);
+
+                int main() {
+
+                    int numeros[SIZE];
+                    int suma;
+                    int mayor;
+                    *p = &x + 5;
                     
-                    if ((x) > 50+x) {
-                        printf("x es mayor que 50");
+                    llenarArreglo(numeros, SIZE);
+
+                    printf("Contenido del arreglo:\n");
+                    imprimirArreglo(numeros, SIZE);
+
+                    suma = sumaArreglo(numeros, SIZE);
+                    printf("Suma total: %d\n", suma);
+
+                    mayor = buscarMayor(numeros, SIZE);
+
+                    if (mayor > 50) {
+                        printf("El mayor es grande: %d\n", mayor);
+                        int r;
                     } else {
-                        printf("x es menor o igual a 50");
-                    }
-                    
-                    for(int i=0;(i+3)<10;i++){
-                        int f = 10;
-                        printf(((f+i)*a));
+                        printf("El mayor es pequeno: %d\n", mayor);
                     }
 
-                    y = 2*(x+4)+a+a;
-                    print(y);
-                    
-                    if ((2*(x+4)+a) < (200+(a*a)-1)){
-                        x=3;
-                        print(MSG1);
-                    } else {
-                        x=6;
-                        printf(MSG2);
+                    return 0;
+                }
+
+                void llenarArreglo(int arr[], int size) {
+                    int i;
+
+                    for (i = 0; i < size; i++) {
+                        arr[i] = (i + 1) * 10;
                     }
-                    x=10;
-                    printf(x);
+                }
+
+                void imprimirArreglo(int arr[], int size) {
+                    int i;
+
+                    for (i = 0; i < size; i++) {
+                        printf("arr[%d] = %d\n", i, arr[i]);
+                    }
+                }
+
+                int sumaArreglo(int arr[], int size) {
+                    int i;
+                    int suma = 0;
+
+                    for (i = 0; i < size; i++) {
+                        suma = suma + arr[i];
+                    }
+
+                    return suma;
+                }
+
+                int buscarMayor(int arr[], int size) {
+                    int i;
+                    int mayor = arr[0];
+
+                    for (i = 1; i < size; i++) {
+                        if (arr[i] > mayor) {
+                            mayor = arr[i];
+                        }
+                    }
+
+                    return mayor;
                 }
                 """);
             esc.Scan();
@@ -48,6 +93,9 @@ public class UserInterface {
             } catch (ParserException e) {
                 e.printStackTrace();
             }
+
+            System.out.println("Arbol sintactico: \n");
+            System.out.println(prsr.getArbolSintactico().imprimirArbol());
         
     }
 }

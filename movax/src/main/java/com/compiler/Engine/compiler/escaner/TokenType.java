@@ -11,7 +11,7 @@ public enum TokenType {
     // OPERADORES 
     ASSIGN(12), PLUS_ASSIGN(12), MINUS_ASSIGN(12), MUL_ASSIGN(12), DIV_ASSIGN(12), MOD_ASSIGN(12),
     PLUS(2), MINUS(2),
-    MUL(3), DIV(3), MOD(3),
+    ASTERISK(3), DIV(3), MOD(3),
     SHL(4), SHR(4),
 
 
@@ -31,7 +31,7 @@ public enum TokenType {
     LAND(10), LOR(11),
     
     // OTROS
-    COMMA, NOT, INC, DEC, 
+    COMMA, NOT, INC, DEC, AMPERSAND, ARROW,
     
     LIB_ID,
 
