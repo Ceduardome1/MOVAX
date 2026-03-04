@@ -9,78 +9,31 @@ public class UserInterface {
 
     public static void main(String[] args) {
         Escaner esc = new Escaner("""
+                            
+            void bubbleSort(int nums[], int length);
+            void quickSort(int nums[], int inicio, int fin);
+
+            int main(){
+                int Arr1[] = {2,1,3,0,5,4,9,3};
+                int length = sizeof(Arr1) / sizeof(Arr1[0]);
+
+                if(a > b)
+                    printf("AAA");
+
+                printf("\nBUBBLESORT\n\n");
                 
-                int sumaArreglo(int arr[], int size);
-                void llenarArreglo(int arr[], int size);
-                void imprimirArreglo(int arr[], int size);
-                int buscarMayor(int arr[], int size);
+                for (int i = 0; i < length; i++) 
+                    printf("Elemento desordenado: %d: %d\n", i, Arr1[i]);
 
-                int main() {
+                bubbleSort(Arr1, length);
 
-                    int numeros[SIZE];
-                    int suma;
-                    int mayor;
-                    *p = &x + 5;
-                    
-                    llenarArreglo(numeros, SIZE);
-
-                    printf("Contenido del arreglo:\n");
-                    imprimirArreglo(numeros, SIZE);
-
-                    suma = sumaArreglo(numeros, SIZE);
-                    printf("Suma total: %d\n", suma);
-
-                    mayor = buscarMayor(numeros, SIZE);
-
-                    if (mayor > 50) {
-                        printf("El mayor es grande: %d\n", mayor);
-                        int r;
-                    } else {
-                        printf("El mayor es pequeno: %d\n", mayor);
-                    }
-
-                    return 0;
+                for (int i = 0; i < length; i++) {
+                    printf("Elemento ordenado: %d: %d\n", i, Arr1[i]);
+                    printf("Hello World");
                 }
-
-                void llenarArreglo(int arr[], int size) {
-                    int i;
-
-                    for (i = 0; i < size; i++) {
-                        arr[i] = (i + 1) * 10;
-                    }
-                }
-
-                void imprimirArreglo(int arr[], int size) {
-                    int i;
-
-                    for (i = 0; i < size; i++) {
-                        printf("arr[%d] = %d\n", i, arr[i]);
-                    }
-                }
-
-                int sumaArreglo(int arr[], int size) {
-                    int i;
-                    int suma = 0;
-
-                    for (i = 0; i < size; i++) {
-                        suma = suma + arr[i];
-                    }
-
-                    return suma;
-                }
-
-                int buscarMayor(int arr[], int size) {
-                    int i;
-                    int mayor = arr[0];
-
-                    for (i = 1; i < size; i++) {
-                        if (arr[i] > mayor) {
-                            mayor = arr[i];
-                        }
-                    }
-
-                    return mayor;
-                }
+                return 0;
+            }
+                
                 """);
             esc.Scan();
 
