@@ -1,4 +1,4 @@
-#include <stdio.h>
+//#include <stdio.h>
 
 void bubbleSort(int nums[], int length);
 void quickSort(int nums[], int inicio, int fin);

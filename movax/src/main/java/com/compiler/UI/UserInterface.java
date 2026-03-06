@@ -9,78 +9,15 @@ public class UserInterface {
 
     public static void main(String[] args) {
         Escaner esc = new Escaner("""
+                                        
+            int main(){
                 
-                int sumaArreglo(int arr[], int size);
-                void llenarArreglo(int arr[], int size);
-                void imprimirArreglo(int arr[], int size);
-                int buscarMayor(int arr[], int size);
+                int x = 12 + (3 - 4 / 2);
+                print("X vale: %d", x);
+                
+                return 0;
+            }
 
-                int main() {
-
-                    int numeros[SIZE];
-                    int suma;
-                    int mayor;
-                    *p = &x + 5;
-                    
-                    llenarArreglo(numeros, SIZE);
-
-                    printf("Contenido del arreglo:\n");
-                    imprimirArreglo(numeros, SIZE);
-
-                    suma = sumaArreglo(numeros, SIZE);
-                    printf("Suma total: %d\n", suma);
-
-                    mayor = buscarMayor(numeros, SIZE);
-
-                    if (mayor > 50) {
-                        printf("El mayor es grande: %d\n", mayor);
-                        int r;
-                    } else {
-                        printf("El mayor es pequeno: %d\n", mayor);
-                    }
-
-                    return 0;
-                }
-
-                void llenarArreglo(int arr[], int size) {
-                    int i;
-
-                    for (i = 0; i < size; i++) {
-                        arr[i] = (i + 1) * 10;
-                    }
-                }
-
-                void imprimirArreglo(int arr[], int size) {
-                    int i;
-
-                    for (i = 0; i < size; i++) {
-                        printf("arr[%d] = %d\n", i, arr[i]);
-                    }
-                }
-
-                int sumaArreglo(int arr[], int size) {
-                    int i;
-                    int suma = 0;
-
-                    for (i = 0; i < size; i++) {
-                        suma = suma + arr[i];
-                    }
-
-                    return suma;
-                }
-
-                int buscarMayor(int arr[], int size) {
-                    int i;
-                    int mayor = arr[0];
-
-                    for (i = 1; i < size; i++) {
-                        if (arr[i] > mayor) {
-                            mayor = arr[i];
-                        }
-                    }
-
-                    return mayor;
-                }
                 """);
             esc.Scan();
 

@@ -142,10 +142,9 @@ public class Parser {
         NodoParseTree returnNodo = new NodoParseTree("RETURN");
 
         returnNodo.agregarHijo(eat(TokenType.RETURN));
-        if (Tok == TokenType.SEMICOLON) {
-            returnNodo.agregarHijo(eat(TokenType.SEMICOLON));
+        if (Tok == TokenType.SEMICOLON) 
             return returnNodo;
-        }
+        
         returnNodo.agregarHijo(CALCULO());
         return returnNodo;
     }
@@ -163,25 +162,10 @@ public class Parser {
 
         NodoParseTree cuerpoIf = new NodoParseTree("IF_BODY");
 
-        // 🔹 Si hay llave → múltiples instrucciones
-        if (this.Tok == TokenType.LBRACE) {
-
-            eat(TokenType.LBRACE);
-
-            while (this.Tok != TokenType.RBRACE) {
-                NodoParseTree instr = INSTRUCCION();
-                if (instr != null)
-                    cuerpoIf.agregarHijo(instr);
-            }
-
-            eat(TokenType.RBRACE);
-        }
-        // 🔹 Si NO hay llave → solo UNA instrucción
-        else {
-            NodoParseTree instr = INSTRUCCION();
-            if (instr != null)
-                cuerpoIf.agregarHijo(instr);
-        }
+        if (Tok == TokenType.LBRACE)
+            cuerpoIf.agregarHijo(LISTA_INSTRUCCIONES());
+        else
+            cuerpoIf.agregarHijo(INSTRUCCION());
 
         ifNodo.agregarHijo(cuerpoIf);
 
@@ -192,24 +176,11 @@ public class Parser {
 
             NodoParseTree cuerpoElse = new NodoParseTree("ELSE_BODY");
 
-            if (this.Tok == TokenType.LBRACE) {
-
-                eat(TokenType.LBRACE);
-
-                while (this.Tok != TokenType.RBRACE) {
-                    NodoParseTree instr = INSTRUCCION();
-                    if (instr != null)
-                        cuerpoElse.agregarHijo(instr);
-                }
-
-                eat(TokenType.RBRACE);
-            } 
-            else {
-                NodoParseTree instr = INSTRUCCION();
-                if (instr != null)
-                    cuerpoElse.agregarHijo(instr);
-            }
-
+            if (Tok == TokenType.LBRACE)
+                cuerpoElse.agregarHijo(LISTA_INSTRUCCIONES());
+            else
+                cuerpoElse.agregarHijo(INSTRUCCION());
+    
             ifNodo.agregarHijo(cuerpoElse);
         }
 
@@ -230,13 +201,13 @@ public class Parser {
             forNodo.agregarHijo(ASIGNACION());
         } else {
             forNodo.agregarHijo(new NodoParseTree("<->"));
-            eat(TokenType.SEMICOLON);
         }
+
+        forNodo.agregarHijo(eat(TokenType.SEMICOLON));
 
         forNodo.agregarHijo(CALCULO());
         
-        eat(TokenType.SEMICOLON);
-        
+        forNodo.agregarHijo(eat(TokenType.SEMICOLON));
         
         NodoParseTree incremento = new NodoParseTree("INCREMENTO");
         
@@ -258,18 +229,18 @@ public class Parser {
         forNodo.agregarHijo(incremento);
         forNodo.agregarHijo(eat(TokenType.RPAREN));
         
-        forNodo.agregarHijo(eat(TokenType.LBRACE));
+        //forNodo.agregarHijo(eat(TokenType.LBRACE));
         
         NodoParseTree cuerpo = new NodoParseTree("FOR_BODY");
-        while (this.Tok != TokenType.RBRACE && this.Tok != TokenType.EOF && !this.ParserError) {
-            NodoParseTree instr = INSTRUCCION();
-            if (instr != null) {
-                cuerpo.agregarHijo(instr);
-            }
-        }
+        
+        if(Tok == TokenType.LBRACE)
+            cuerpo.agregarHijo(LISTA_INSTRUCCIONES());
+        else
+            cuerpo.agregarHijo(INSTRUCCION());
+
         forNodo.agregarHijo(cuerpo);
         
-        forNodo.agregarHijo(eat(TokenType.RBRACE));
+        //forNodo.agregarHijo(eat(TokenType.RBRACE));
         
         return forNodo;
     }
