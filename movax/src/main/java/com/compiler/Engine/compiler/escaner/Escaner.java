@@ -29,7 +29,7 @@ public class Escaner {
         Map.entry("return", TokenType.RETURN),
         Map.entry("short", TokenType.SHORT),
         Map.entry("signed", TokenType.SIGNED),
-       // Map.entry("sizeof", TokenType.SIZEOF),
+        // Map.entry("sizeof", TokenType.SIZEOF),
         Map.entry("static", TokenType.STATIC),
         Map.entry("struct", TokenType.STRUCT),
         Map.entry("switch", TokenType.SWITCH),

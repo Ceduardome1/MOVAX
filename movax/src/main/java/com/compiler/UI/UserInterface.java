@@ -9,31 +9,15 @@ public class UserInterface {
 
     public static void main(String[] args) {
         Escaner esc = new Escaner("""
-                            
-            void bubbleSort(int nums[], int length);
-            void quickSort(int nums[], int inicio, int fin);
-
+                                        
             int main(){
-                int Arr1[] = {2,1,3,0,5,4,9,3};
-                int length = sizeof(Arr1) / sizeof(Arr1[0]);
-
-                if(a > b)
-                    printf("AAA");
-
-                printf("\nBUBBLESORT\n\n");
                 
-                for (int i = 0; i < length; i++) 
-                    printf("Elemento desordenado: %d: %d\n", i, Arr1[i]);
-
-                bubbleSort(Arr1, length);
-
-                for (int i = 0; i < length; i++) {
-                    printf("Elemento ordenado: %d: %d\n", i, Arr1[i]);
-                    printf("Hello World");
-                }
+                int x = 12 + (3 - 4 / 2);
+                print("X vale: %d", x);
+                
                 return 0;
             }
-                
+
                 """);
             esc.Scan();
 

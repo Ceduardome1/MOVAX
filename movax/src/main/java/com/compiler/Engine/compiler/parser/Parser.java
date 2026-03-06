@@ -142,10 +142,9 @@ public class Parser {
         NodoParseTree returnNodo = new NodoParseTree("RETURN");
 
         returnNodo.agregarHijo(eat(TokenType.RETURN));
-        if (Tok == TokenType.SEMICOLON) {
-            returnNodo.agregarHijo(eat(TokenType.SEMICOLON));
+        if (Tok == TokenType.SEMICOLON) 
             return returnNodo;
-        }
+        
         returnNodo.agregarHijo(CALCULO());
         return returnNodo;
     }

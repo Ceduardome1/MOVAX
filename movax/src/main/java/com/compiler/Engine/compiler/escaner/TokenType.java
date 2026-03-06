@@ -11,7 +11,7 @@ public enum TokenType {
     // OPERADORES 
     ASSIGN(12), PLUS_ASSIGN(12), MINUS_ASSIGN(12), MUL_ASSIGN(12), DIV_ASSIGN(12), MOD_ASSIGN(12),
     PLUS(2), MINUS(2),
-    ASTERISK(3), DIV(3), MOD(3),
+    ASTERISK(1), DIV(1), MOD(1),
     SHL(4), SHR(4),
 
 
