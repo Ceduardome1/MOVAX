@@ -12,7 +12,10 @@ public class UserInterface {
                                         
             int main(){
                 
-                int x = 12 + (3 - 4 / 2);
+                int x = 12 + -(+3 * (-2 / -getSuma(x, *t)+1 )/y);
+
+                int ***x = &x;
+
                 print("X vale: %d", x);
                 
                 return 0;

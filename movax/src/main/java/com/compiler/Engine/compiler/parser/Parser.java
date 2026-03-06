@@ -81,7 +81,7 @@ public class Parser {
         if (Tok == TokenType.RBRACE || Tok == TokenType.EOF)
             return new NodoParseTree("<->");
 
-        if (esTipo(Tok) || Tok == TokenType.ASTERISK ) {
+        if (esTipo(Tok)) {
             nodo.agregarHijo(DECLARACION());
             nodo.agregarHijo(eat(TokenType.SEMICOLON));
         }
@@ -108,6 +108,7 @@ public class Parser {
         else {
             System.err.println("Token inesperado en INSTRUCCION: " + this.Tok);
             this.ParserError = true;
+            System.exit(0);
             return null;
         }
 
@@ -265,43 +266,41 @@ public class Parser {
 
         return asigNodo;
     }
+
     private NodoParseTree DECLARACION() {
 
         NodoParseTree decl = new NodoParseTree("DECLARACION");
 
-        // tipo
         decl.agregarHijo(eat(this.Tok));
 
-        // puntero (puede haber múltiples asteriscos: **, ***, etc.)
         while (this.Tok == TokenType.ASTERISK) {
             decl.agregarHijo(eat(TokenType.ASTERISK));
         }
 
-        // identificador
         NodoParseTree id = eat(TokenType.IDENTIFIER);
         decl.agregarHijo(id);
 
-        // arreglo
         if (this.Tok == TokenType.LBRACKET) {
+
             decl.agregarHijo(eat(TokenType.LBRACKET));
 
             if (this.Tok != TokenType.RBRACKET)
                 decl.agregarHijo(CALCULO(TokenType.RBRACKET));
-            
+
             decl.agregarHijo(eat(TokenType.RBRACKET));
 
-            // inicialización de arreglo
             if (this.Tok == TokenType.ASSIGN) {
                 eat(TokenType.ASSIGN);
                 decl.agregarHijo(INIT_ARRAY());
             }
         }
 
-        // inicialización normal
         else if (this.Tok == TokenType.ASSIGN) {
+
             NodoParseTree init = new NodoParseTree("INIT");
             init.agregarHijo(eat(TokenType.ASSIGN));
             init.agregarHijo(CALCULO(TokenType.SEMICOLON));
+
             decl.agregarHijo(init);
         }
 
@@ -327,14 +326,12 @@ public class Parser {
         return initNode;
     }
 
-    private static Stack<NodoParseTree> operandos = new Stack<>();
-    private static Stack<NodoParseTree> operadores = new Stack<>();
     private NodoParseTree CALCULO(TokenType... limites) {
 
         Set<TokenType> limitesSet = Set.of(limites);        
         NodoParseTree nodoCalculo = new NodoParseTree("CALCULO");
-        operandos.clear();
-        operadores.clear();
+        Stack<NodoParseTree> operandos = new Stack<>();
+        Stack<NodoParseTree> operadores = new Stack<>();
         int nivelParentesis = 0;
         
         while (this.Tok != TokenType.SEMICOLON && 
@@ -342,17 +339,34 @@ public class Parser {
         !(limitesSet.contains(this.Tok) && nivelParentesis == 0)) {
             
             // Procesar operadores unarios de punteros (prefijos)
-            if (this.Tok == TokenType.ASTERISK || this.Tok == TokenType.AMPERSAND) {
-                // Verificar si es operador unario (desreferencia * o dirección &)
-                if (operandos.isEmpty() || 
-                    (!operadores.isEmpty() && operadores.peek().getTipo().equals("LPAREN")) ||
-                    this.Tok == TokenType.AMPERSAND) {
-                    
-                    NodoParseTree operadorUnario = eat(this.Tok);
-                    operadores.push(operadorUnario);
-                    continue;
-                }
+            if (this.Tok == TokenType.ASTERISK && esInicioDeExpresion(operandos, operadores)) {
+                NodoParseTree operadorUnario = eat(this.Tok);
+                operadorUnario.setTipo("UNARY_" + operadorUnario.getTipo());
+                operadores.push(operadorUnario);
+                continue;
                 // Si no es unario, se procesa como operador binario (multiplicación)
+            }
+
+            if (this.Tok == TokenType.MINUS && esInicioDeExpresion(operandos, operadores)) {
+                NodoParseTree operadorUnario = eat(TokenType.MINUS);
+                operadorUnario.setTipo("UNARY_MINUS");
+                operadores.push(operadorUnario);
+                continue;
+            }
+
+            if (this.Tok == TokenType.PLUS && esInicioDeExpresion(operandos, operadores)) {
+                NodoParseTree operadorUnario = eat(TokenType.PLUS);
+                operadorUnario.setTipo("UNARY_PLUS");
+                operadores.push(operadorUnario);
+                continue;
+            }
+
+
+
+            if (this.Tok == TokenType.AMPERSAND) {
+                NodoParseTree operadorUnario = eat(TokenType.AMPERSAND);
+                operadores.push(operadorUnario);
+                continue;
             }
             
             // Procesar operador flecha (->)
@@ -360,7 +374,7 @@ public class Parser {
                 while (!operadores.isEmpty() && 
                     !operadores.peek().getTipo().equals("LPAREN") &&
                     getPrecedenciaDeNodo(operadores.peek()) <= this.Tok.getPrecedencia()) {
-                    construirSubArbol();
+                    construirSubArbol(operandos, operadores);
                 }
                 operadores.push(eat(TokenType.ARROW));
                 continue;
@@ -380,11 +394,18 @@ public class Parser {
                 }
                 
                 // Procesar operadores unarios que están en la pila
-                while (!operadores.isEmpty() && esOperadorUnario(operadores.peek())) {
-                    NodoParseTree operadorUnario = operadores.pop();
-                    NodoParseTree operando = operandos.pop();
-                    operadorUnario.agregarHijo(operando);
-                    operandos.push(operadorUnario);
+               while (!operadores.isEmpty() && esOperadorUnario(operadores.peek())) {
+
+                    NodoParseTree op = operadores.pop();
+
+                    if (operandos.isEmpty()) {
+                        this.ParserError = true;
+                        break;
+                    }
+
+                    NodoParseTree val = operandos.pop();
+                    op.agregarHijo(val);
+                    operandos.push(op);
                 }
             }
             // Procesar TODOS los operadores binarios
@@ -395,7 +416,7 @@ public class Parser {
                     !esOperadorUnario(operadores.peek()) &&
                     getPrecedenciaDeNodo(operadores.peek()) <= this.Tok.getPrecedencia()) {
                     
-                    construirSubArbol();
+                    construirSubArbol(operandos, operadores);
                 }
                 
                 operadores.push(eat(this.Tok));
@@ -411,7 +432,7 @@ public class Parser {
                     
                     while (!operadores.isEmpty() && 
                         !operadores.peek().getTipo().equals("LPAREN")) {
-                        construirSubArbol();
+                        construirSubArbol(operandos, operadores);
                     }
                     
                     if (!operadores.isEmpty() && 
@@ -467,7 +488,7 @@ public class Parser {
                 operadorUnario.agregarHijo(operando);
                 operandos.push(operadorUnario);
             } else {
-                construirSubArbol();
+                construirSubArbol(operandos, operadores);
             }
         }
 
@@ -477,11 +498,26 @@ public class Parser {
         return nodoCalculo;
     }
 
+    private boolean esInicioDeExpresion(Stack<NodoParseTree> operandos, Stack<NodoParseTree> operadores) {
+        if (iterator == 0) return true;
+
+        TokenType prev = tokens.get(iterator - 1).getTokenType();
+        return prev.esOperador()
+            || prev == TokenType.LPAREN
+            || prev == TokenType.COMMA
+            || prev == TokenType.ASSIGN
+            || prev == TokenType.LBRACKET;
+    }
+    
     // Método auxiliar para verificar si un nodo es operador unario
     private boolean esOperadorUnario(NodoParseTree nodo) {
         String tipo = nodo.getTipo();
-        return tipo.equals("ASTERISK") || tipo.equals("AMPERSAND");
+        return tipo.equals("UNARY_ASTERISK") || 
+        tipo.equals("UNARY_MINUS") || 
+        tipo.equals("AMPERSAND") ||
+        tipo.equals("UNARY_PLUS");
     }
+
     // Método auxiliar para obtener precedencia de un nodo
     private int getPrecedenciaDeNodo(NodoParseTree nodo) {
         try {
@@ -497,7 +533,7 @@ public class Parser {
     private NodoParseTree CALCULO() {
         return CALCULO(TokenType.SEMICOLON);
     }
-    private void construirSubArbol() {
+    private void construirSubArbol(Stack<NodoParseTree> operandos, Stack<NodoParseTree> operadores) {
 
         if (operadores.isEmpty()) {
             this.ParserError = true;
@@ -560,7 +596,7 @@ public class Parser {
             // Argumentos adicionales
             while (this.Tok == TokenType.COMMA) {
                 eat(TokenType.COMMA);
-                argumentos.agregarHijo(CALCULO(TokenType.COMMA));
+                argumentos.agregarHijo(CALCULO(TokenType.COMMA, TokenType.RPAREN));
             }
             
             nodoLlamada.agregarHijo(argumentos);

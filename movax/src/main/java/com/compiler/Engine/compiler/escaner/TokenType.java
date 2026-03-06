@@ -7,28 +7,27 @@ public enum TokenType {
     ELSE, ENUM, EXTERN, FLOAT, FOR, GOTO, IF, INT, LONG, REGISTER,
     RETURN, SHORT, SIGNED, STATIC, STRUCT, SWITCH, TYPEDEF,
     UNION, UNSIGNED, VOID, VOLATILE, WHILE, PACKED, INCLUDE,
-
-    // OPERADORES 
+    // OPERADORES
     ASSIGN(12), PLUS_ASSIGN(12), MINUS_ASSIGN(12), MUL_ASSIGN(12), DIV_ASSIGN(12), MOD_ASSIGN(12),
-    PLUS(2), MINUS(2),
-    ASTERISK(1), DIV(1), MOD(1),
+
+    PLUS(3), MINUS(3),
+
+    ASTERISK(2), DIV(2), MOD(2),
+
     SHL(4), SHR(4),
 
+    LT(5), GT(5), LE(5), GE(5),
 
-    // PARÉNTESIS 
+    EQ(6), NE(6),
+
+    AND(7),
+    XOR(8),
+    OR(9),
+
+    LAND(10),
+    LOR(11),
+    // PARÉNTESIS
     LPAREN, RPAREN,
-
-    // RELACIONALES
-    
-    // OPERADORES RELACIONALES
-    LT(3), GT(3), LE(3), GE(3),
-    EQ(2), NE(2),
-    
-    // OPERADORES BIT A BIT
-    AND(7), XOR(8), OR(9),
-    
-    // OPERADORES LÓGICOS (menor precedencia)
-    LAND(10), LOR(11),
     
     // OTROS
     COMMA, NOT, INC, DEC, AMPERSAND, ARROW,
