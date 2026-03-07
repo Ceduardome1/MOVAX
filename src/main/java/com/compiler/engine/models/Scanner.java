@@ -7,7 +7,7 @@ import java.util.LinkedList;
 import java.util.Map;
 
 
-public class Escaner {
+public class Scanner {
    
     private final Map<String, TokenType> palabrasReservadas = Map.ofEntries(
         Map.entry("auto", TokenType.AUTO),
@@ -52,7 +52,7 @@ public class Escaner {
     private String CodigoFuente;
     public LinkedList<Token> Tokens = new LinkedList<>();
 
-    public Escaner(String codigoFuente) {
+    public Scanner(String codigoFuente) {
         this.CodigoFuente = codigoFuente;
     }
 

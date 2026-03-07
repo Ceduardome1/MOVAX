@@ -1,14 +1,14 @@
 package com.runnables;
 
-import com.compiler.engine.models.Escaner;
+import com.compiler.engine.models.Scanner;
 import com.compiler.models.tokens.Token;
 import com.compiler.engine.models.Parser;
-import com.compiler.models.exceptions.ParserException;
+import com.compiler.engine.models.exceptions.ParserException;
 
 public class UserInterface {
 
     public static void main(String[] args) {
-        Escaner esc = new Escaner("""
+        Scanner esc = new Scanner("""
                                         
             int main(){
                 

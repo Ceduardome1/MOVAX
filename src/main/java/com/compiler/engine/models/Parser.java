@@ -1,9 +1,8 @@
 package com.compiler.engine.models;
 import com.compiler.models.tokens.Token;
 import com.compiler.models.tokens.types.TokenType;
-import com.compiler.models.exceptions.ExpressionException;
-import com.compiler.models.exceptions.ParserException;
-import com.compiler.models.parser.NodoParseTree;
+import com.compiler.engine.models.exceptions.ExpressionException;
+import com.compiler.engine.models.exceptions.ParserException;
 
 import java.util.LinkedList;
 import java.util.Set;

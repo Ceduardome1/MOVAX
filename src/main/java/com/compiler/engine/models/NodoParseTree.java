@@ -1,4 +1,4 @@
-package com.compiler.models.parser;
+package com.compiler.engine.models;
 
 import java.util.*;
 

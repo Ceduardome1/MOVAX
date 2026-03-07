@@ -1,13 +1,13 @@
-package com.compiler.models.semantic;
+package com.compiler.models;
 
 import com.compiler.models.tokens.Simbolo;
 
 import java.util.LinkedHashMap;
 
-public class TablaDeSimbolos {
+public class TablaSimbolos {
     private LinkedHashMap<String, Simbolo> simbolos; // Mantiene el orden de inserción
 
-    public TablaDeSimbolos() {
+    public TablaSimbolos() {
         simbolos = new LinkedHashMap<>();
     }
 

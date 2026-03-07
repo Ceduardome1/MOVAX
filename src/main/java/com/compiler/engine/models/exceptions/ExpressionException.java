@@ -1,4 +1,4 @@
-package com.compiler.models.exceptions;
+package com.compiler.engine.models.exceptions;
 
 public class ExpressionException extends ParserException {
 
