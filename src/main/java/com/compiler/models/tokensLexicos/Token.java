@@ -30,4 +30,9 @@ public class Token {
     public void setLexema(String lexema) {
         this.lexema = lexema;
     }
+
+    public String toString() {
+        return String.format("Token[type=%s lexema=%s]", tokenType, lexema);
+    }
+
 }

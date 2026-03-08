@@ -134,7 +134,7 @@ public class Scanner {
     }
 
     //PRINCIPAL:
-    public void Scan(String codigoFuente) throws CompilException {
+    public void scan( String codigoFuente) throws CompilException {
 
         inicializar(codigoFuente);
 
@@ -475,30 +475,30 @@ public class Scanner {
         if (carAct == '+') {
             lexema.append(carAct);
             iCar++;
-            if (iCar < chars.length && chars[iCar] == '+') {
-                lexema.append('+');
-                agregarToken(TokenType.INC);   // ++
-                iCar++;
-            } else if (iCar < chars.length && chars[iCar] == '=') {
-                lexema.append('=');
-                agregarToken(TokenType.PLUS_ASSIGN); // +=
-                iCar++;
-            } else agregarToken(TokenType.PLUS); // +
+                if (iCar < chars.length && chars[iCar] == '+') {
+                    lexema.append('+');
+                    agregarToken(TokenType.INC);   // ++
+                    iCar++;
+                } else if (iCar < chars.length && chars[iCar] == '=') {
+                    lexema.append('=');
+                    agregarToken(TokenType.PLUS_ASSIGN); // +=
+                    iCar++;
+                } else agregarToken(TokenType.PLUS); // +
             return true;
         }
 
         if (carAct == '-') {
             lexema.append(carAct);
             iCar++;
-            if (iCar < chars.length && chars[iCar] == '-') {
-                lexema.append('-');
-                agregarToken(TokenType.DEC);
-                iCar++;
-            } else if (iCar < chars.length && chars[iCar] == '=') {
-                lexema.append('=');
-                agregarToken(TokenType.MINUS_ASSIGN);
-                iCar++;
-            } else agregarToken(TokenType.MINUS);
+                if (iCar < chars.length && chars[iCar] == '-') {
+                    lexema.append('-');
+                    agregarToken(TokenType.DEC);
+                    iCar++;
+                } else if (iCar < chars.length && chars[iCar] == '=') {
+                    lexema.append('=');
+                    agregarToken(TokenType.MINUS_ASSIGN);
+                    iCar++;
+                } else agregarToken(TokenType.MINUS);
 
             return true;
         }

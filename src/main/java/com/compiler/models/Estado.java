@@ -36,8 +36,7 @@ public class Estado< Id extends Comparable, Valor >
 
     public Arista avanzarRecorrido() {
             if (recorridoAct == null) return null;
-        Arista arista = recorridoAct.removeFirst();
-        return arista;
+        return recorridoAct.SacarPrimero();
     }
 
     //ABSTRACTOS
