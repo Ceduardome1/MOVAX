@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 
 public class TablaSimbolos {
     private LinkedHashMap<String, Simbolo> simbolos; // Mantiene el orden de inserción
+    private TablaSimbolos tablaPadre; // Para manejar ámbitos anidados
 
     public TablaSimbolos() {
         simbolos = new LinkedHashMap<>();
@@ -24,5 +25,13 @@ public class TablaSimbolos {
         for (Simbolo s : simbolos.values()) {
             System.out.println(s.getNombre() + " -> " + s.getTipo() + " = " + s.getValor());
         }
+    }
+
+    public TablaSimbolos getTablaPadre() {
+        return tablaPadre;
+    }
+
+    public void setTablaPadre(TablaSimbolos tablaPadre) {
+        this.tablaPadre = tablaPadre;
     }
 }
