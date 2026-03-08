@@ -6,26 +6,11 @@ public class ListaDoble < Dato > {
 
 		private NodoDoble<Dato> inicio;
 		private NodoDoble<Dato> fin;	
-		
+		private NodoDoble<Dato> posAct;
+
 		public ListaDoble() {
 			inicio = fin = null;
-		}
-
-		public ListaDoble( ListaDoble<Dato> copia ) {
-				if( copia.inicio == null ) {
-					inicio = fin = null;
-					return;
-				}
-			NodoDoble<Dato> actCopia = copia.inicio, actNuevo = new NodoDoble<>( actCopia.getDato() );
-			inicio = actNuevo;
-			while( actCopia.getSig() != null ) {
-				actCopia = actCopia.getSig();
-				NodoDoble<Dato> nuevo = new NodoDoble<>( actCopia.getDato() );
-				actNuevo.setSig( nuevo );
-				nuevo.setAnt( actNuevo );
-				actNuevo = nuevo;
-			}
-			fin = actNuevo;
+			reiniciarRecorrido();
 		}
 
     //MODO PILA:
@@ -107,5 +92,25 @@ public class ListaDoble < Dato > {
 				for( int i=0; act!=null && i<posAleat; i++ ) act=act.getSig();
 			return act.getDato();
 		}
-	
+
+
+		//RECORRIDO:
+	public void reiniciarRecorrido() {
+		posAct = inicio;
+	}
+
+	public Dato avanzarRecorrido() {
+			if (posAct == null) return null;
+		Dato dato = posAct.getDato();
+		posAct = posAct.getSig();
+		return dato;
+	}
+
+	public Dato retrocederRecorrido() {
+			if (posAct == null) return null;
+		Dato dato = posAct.getDato();
+		posAct = posAct.getAnt();
+		return dato;
+	}
+
 }

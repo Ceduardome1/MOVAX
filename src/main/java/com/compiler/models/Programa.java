@@ -5,13 +5,20 @@ import com.compiler.engine.models.NodoParseTree;
 import com.compiler.engine.models.exceptions.CompilException;
 import com.core.dsa.ListaDoble;
 
+import java.util.List;
+
 public class Programa {
 
     private Bloque instrucciones;
-    private ListaDoble< Automata > regex;
+    private final ListaDoble< Automata > regex;
     private TablaSimbolos simbolos;
     private NodoParseTree parseTree;
     private AST ast;
+
+    public Programa() {
+        this.regex = new ListaDoble<>();
+    }
+
 
     public Bloque getInstrucciones() {
         return instrucciones;
@@ -23,10 +30,6 @@ public class Programa {
 
     public ListaDoble<Automata> getRegex() {
         return regex;
-    }
-
-    public void setRegex(ListaDoble<Automata> regex) {
-        this.regex = regex;
     }
 
     public TablaSimbolos getSimbolos() {
@@ -51,6 +54,10 @@ public class Programa {
 
     public void setAst(AST ast) {
         this.ast = ast;
+    }
+
+    public void agregarAutomata( Automata automata) {
+        regex.MeterFin( automata );
     }
 
 }

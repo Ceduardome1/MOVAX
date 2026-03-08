@@ -2,41 +2,47 @@
 package com.compiler.models;
 
 import com.core.dsa.ListaDoble;
-import java.io.Serializable;
-import java.util.HashMap;
+
 import java.util.HashSet;
 
 public class Estado< Id extends Comparable, Valor >
         implements Comparable< Estado > {
 
     private final Id id;
-    private final ListaDoble< Arista > orden;
+    private final HashSet<Valor> aristas;
+    private final ListaDoble<Arista> recorrido;
     private final boolean aceptacion;
-    private  ListaDoble< Arista > recorridoAct;
 
-    public Estado(Id id ) {
+    public Estado(Id id) {
         this(id, false);
     }
 
-    public Estado(Id id, boolean aceptacion ) {
+    public Estado(Id id, boolean aceptacion) {
         this.id = id;
-        this.orden = new ListaDoble<>();
+        this.recorrido = new ListaDoble<>();
+        aristas = new HashSet<>();
         this.aceptacion = aceptacion;
-        this.recorridoAct = null;
     }
 
     public Id getId() {
         return id;
     }
 
-    //RECORRIDO
-    public void iniciarRecorrido() {
-        recorridoAct = new ListaDoble<>( orden );
+    //CREACION
+    public void agregarArista(Estado estadoDestino, Valor valor) {
+            if( aristas.add( valor ) ) //BUSCA EL HASH de la combinacion VALOR + ID
+                recorrido.MeterFin( new Arista(estadoDestino, valor) );
     }
 
-    public Arista avanzarRecorrido() {
-            if (recorridoAct == null) return null;
-        return recorridoAct.SacarPrimero();
+    //RECORRIDO
+    public void reiniciarRecorrido() {
+        recorrido.reiniciarRecorrido();
+    }
+
+    public Valor avanzarRecorrido() {
+        Arista arista = recorrido.avanzarRecorrido();
+            if( arista == null ) return null;
+        return arista.avanzarRecorrido();
     }
 
     //ABSTRACTOS
@@ -45,23 +51,32 @@ public class Estado< Id extends Comparable, Valor >
         return o.id.compareTo(id);
     }
 
-    //ARISTAS:
+    //ARISTA:
     public class Arista {
 
-        private final Valor costo;
+        private final ListaDoble< Valor > valores;
         private final Estado estadoDestino;
 
-        public Arista(Valor costo, Estado estadoDestino ) {
-            this.costo = costo;
+        public Arista( Estado estadoDestino, Valor valor ) {
+            this.valores = new ListaDoble< Valor >();
+            valores.MeterFin( valor );
             this.estadoDestino = estadoDestino;
-        }
-
-        public Valor getCosto() {
-            return costo;
         }
 
         public Estado getEstadoDestino() {
             return estadoDestino;
+        }
+
+        public ListaDoble<Valor> getValores() {
+            return valores;
+        }
+
+        public Valor avanzarRecorrido() {
+            return valores.avanzarRecorrido();
+        }
+
+        public Valor retrocederRecorrido() {
+             return valores.retrocederRecorrido();
         }
 
     }

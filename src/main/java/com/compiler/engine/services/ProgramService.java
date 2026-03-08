@@ -1,5 +1,6 @@
 package com.compiler.engine.services;
 
+import com.compiler.models.Automata;
 import com.compiler.models.tokensLexicos.CompilError;
 import com.compiler.engine.models.exceptions.CompilException;
 import com.compiler.models.Programa;
@@ -10,9 +11,6 @@ import java.util.List;
 
 public class ProgramService {
 
-    private int lineaActual = 1;
-    private int columnaActual = 1;
-
     private CompilException exception;
     private final List<Token>  tokens;
     private final Programa programa;
@@ -20,17 +18,6 @@ public class ProgramService {
     public ProgramService() {
         this.tokens = new LinkedList<Token>();
         this.programa = new Programa();
-        inicializar();
-    }
-
-    private void inicializar(){
-        lineaActual = 1;
-        columnaActual = 1;
-    }
-
-    public void sigLinea(){
-        lineaActual++;
-        columnaActual = 1;
     }
 
     public void lanzarErrores() throws CompilException {
@@ -39,16 +26,15 @@ public class ProgramService {
     }
 
     public void agregarError( Token token, String msg ) {
-        CompilError error = new CompilError( token, msg, lineaActual, columnaActual );
+        CompilError error = new CompilError( token, msg );
         exception.agregarError( error );
     }
 
-    public void addToken(Token token) {
+    public void sigToken(Token token) {
         tokens.add(token);
     }
 
     public void reset() {
-        inicializar();
         tokens.clear();
     }
 
@@ -58,5 +44,9 @@ public class ProgramService {
 
     public List<Token> getTokens() { return tokens; }
     public Programa getPrograma() { return programa; }
+
+    public void agregarAutomata( Automata automata ) {
+        programa.agregarAutomata( automata );
+    }
 
 }

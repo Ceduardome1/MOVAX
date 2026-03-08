@@ -19,7 +19,7 @@ public class AppScanner {
                 "}";
 
         ProgramService programService = new ProgramService();
-        Scanner scanner = new Scanner( null, programService );
+        Scanner scanner = new Scanner( programService );
         List<Token> tokens = programService.getTokens();
             try{
                 scanner.scan(code);
@@ -28,9 +28,7 @@ public class AppScanner {
                 System.out.println( cE );
             }
         System.out.println("Tokens:");
-        System.out.println(tokens.toString()
-                .replace("[","[\n" )
-                .replace("]","\n]").replace(",","\n\n")
+        System.out.println(tokens.toString().replace(",","\n\n")
         );
     }
 
