@@ -7,6 +7,7 @@ import com.compiler.models.tokens.Token;
 import com.compiler.models.tokens.types.TokenType;
 import com.core.dsa.Grafo.Nodo;
 >>>>>>> bb90f17 (unificar como Bloques para manejar cambios en el scope, e intento chafa de empezar el semantico)
+import com.core.dsa.Grafo.Nodo;
 import com.compiler.engine.models.exceptions.ExpressionException;
 import com.compiler.engine.models.exceptions.ParserException;
 

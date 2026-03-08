@@ -37,5 +37,13 @@ public class TablaSimbolos {
     public void setTablaPadre(TablaSimbolos tablaPadre) {
         this.tablaPadre = tablaPadre;
     }
+
+    public TablaSimbolos getTablaPadre() {
+        return tablaPadre;
+    }
+
+    public void setTablaPadre(TablaSimbolos tablaPadre) {
+        this.tablaPadre = tablaPadre;
+    }
 }
 >>>>>>> bb90f17 (unificar como Bloques para manejar cambios en el scope, e intento chafa de empezar el semantico)
