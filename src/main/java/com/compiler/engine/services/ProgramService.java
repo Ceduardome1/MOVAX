@@ -1,9 +1,9 @@
 package com.compiler.engine.services;
 
-import com.compiler.models.tokens.CompilError;
+import com.compiler.models.tokensLexicos.CompilError;
 import com.compiler.engine.models.exceptions.CompilException;
 import com.compiler.models.Programa;
-import com.compiler.models.tokens.Token;
+import com.compiler.models.tokensLexicos.Token;
 
 import java.util.LinkedList;
 import java.util.List;

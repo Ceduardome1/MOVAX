@@ -1,10 +1,7 @@
-package com.compiler.models.tokens;
+package com.compiler.models.tokensLexicos;
 
-import com.compiler.models.tokens.types.DataType;
-import com.compiler.models.tokens.types.FormatType;
-import com.compiler.models.tokens.types.TokenType;
-
-import java.sql.DataTruncation;
+import com.compiler.models.tokensLexicos.types.DataType;
+import com.compiler.models.tokensLexicos.types.FormatType;
 
 public class TokenValor extends Token {
     private final DataType dataType;

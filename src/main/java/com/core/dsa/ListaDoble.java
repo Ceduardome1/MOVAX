@@ -1,5 +1,7 @@
 package com.core.dsa;
 
+import com.compiler.models.Estado;
+
 public class ListaDoble < Dato > {
 
 		private NodoDoble<Dato> inicio;
@@ -8,8 +10,25 @@ public class ListaDoble < Dato > {
 		public ListaDoble() {
 			inicio = fin = null;
 		}
-		
-//MODO PILA:
+
+		public ListaDoble( ListaDoble<Dato> copia ) {
+				if( copia.inicio == null ) {
+					inicio = fin = null;
+					return;
+				}
+			NodoDoble<Dato> actCopia = copia.inicio, actNuevo = new NodoDoble<>( actCopia.getDato() );
+			inicio = actNuevo;
+			while( actCopia.getSig() != null ) {
+				actCopia = actCopia.getSig();
+				NodoDoble<Dato> nuevo = new NodoDoble<>( actCopia.getDato() );
+				actNuevo.setSig( nuevo );
+				nuevo.setAnt( actNuevo );
+				actNuevo = nuevo;
+			}
+			fin = actNuevo;
+		}
+
+    //MODO PILA:
 		public void MeterInicio( Dato dato ) {
 			NodoDoble<Dato> nuevo = new NodoDoble<Dato>( dato );
 			nuevo.setSig( inicio );

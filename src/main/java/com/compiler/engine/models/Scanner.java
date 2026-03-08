@@ -4,12 +4,12 @@ import com.compiler.engine.models.exceptions.CompilException;
 import com.compiler.engine.models.exceptions.CompilExceptionType;
 import com.compiler.engine.services.AutomataService;
 import com.compiler.engine.services.ProgramService;
-import com.compiler.models.tokens.Token;
-import com.compiler.models.tokens.TokenValor;
-import com.compiler.models.tokens.types.DataType;
-import com.compiler.models.tokens.types.FormatType;
-import com.compiler.models.tokens.Simbol;
-import com.compiler.models.tokens.types.TokenType;
+import com.compiler.models.tokensLexicos.Token;
+import com.compiler.models.tokensLexicos.TokenValor;
+import com.compiler.models.tokensLexicos.types.DataType;
+import com.compiler.models.tokensLexicos.types.FormatType;
+import com.compiler.models.tokensLexicos.Simbol;
+import com.compiler.models.tokensLexicos.types.TokenType;
 
 import java.util.Map;
 

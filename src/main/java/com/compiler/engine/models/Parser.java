@@ -1,6 +1,6 @@
 package com.compiler.engine.models;
-import com.compiler.models.tokens.Token;
-import com.compiler.models.tokens.types.TokenType;
+import com.compiler.models.tokensLexicos.Token;
+import com.compiler.models.tokensLexicos.types.TokenType;
 import com.compiler.engine.models.exceptions.ExpressionException;
 import com.compiler.engine.models.exceptions.ParserException;
 

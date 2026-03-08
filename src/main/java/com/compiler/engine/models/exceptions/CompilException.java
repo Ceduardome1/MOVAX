@@ -1,6 +1,6 @@
 package com.compiler.engine.models.exceptions;
 
-import com.compiler.models.tokens.CompilError;
+import com.compiler.models.tokensLexicos.CompilError;
 
 import java.util.LinkedList;
 import java.util.List;

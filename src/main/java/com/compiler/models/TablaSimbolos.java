@@ -1,6 +1,6 @@
 package com.compiler.models;
 
-import com.compiler.models.tokens.Simbolo;
+import com.compiler.models.tokensLexicos.Simbolo;
 
 import java.util.LinkedHashMap;
 
@@ -15,14 +15,15 @@ public class TablaSimbolos {
         simbolos.put(s.getNombre(), s);
     }
 
-    public LinkedHashMap<String, Simbolo> getTabla() {
+    public LinkedHashMap< String, Simbolo > getTabla() {
         return simbolos;
     }
 
-    public void MostrarSimbolos() {
-        System.out.println("\n-- Tabla de Símbolos --");
-        for (Simbolo s : simbolos.values()) {
-            System.out.println(s.getNombre() + " -> " + s.getTipo() + " = " + s.getValor());
-        }
+    public String toString() {
+       String salida = "\n-- Tabla de Símbolos --";
+            for (Simbolo s : simbolos.values())
+                salida += s.getNombre() + " -> " + s.getTipo() + " = " + s.getValor() +"\n";
+        return salida;
     }
+
 }

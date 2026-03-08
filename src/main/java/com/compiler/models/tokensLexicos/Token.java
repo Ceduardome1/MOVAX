@@ -1,8 +1,9 @@
-package com.compiler.models.tokens;
+package com.compiler.models.tokensLexicos;
 
-import com.compiler.models.tokens.types.TokenType;
+import com.compiler.models.tokensLexicos.types.TokenType;
 
 public class Token {
+
     private TokenType tokenType;
     private String lexema = "";
     

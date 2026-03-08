@@ -1,4 +1,4 @@
-package com.compiler.models.tokens;
+package com.compiler.models.tokensLexicos;
 
 public class CompilError extends Token{
 

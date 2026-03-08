@@ -1,3 +1,4 @@
+//Centralizar las salidas del compilador.
 package com.compiler.models;
 
 import com.compiler.engine.models.NodoParseTree;
