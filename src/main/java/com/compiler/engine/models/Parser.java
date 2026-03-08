@@ -65,9 +65,7 @@ public class Parser {
         funcionNodo.agregarHijo(eat(TokenType.RPAREN));
 
         if (this.Tok == TokenType.LBRACE) {
-            funcionNodo.agregarHijo(eat(TokenType.LBRACE));
-            funcionNodo.agregarHijo(LISTA_INSTRUCCIONES());
-            funcionNodo.agregarHijo(eat(TokenType.RBRACE));            
+            funcionNodo.agregarHijo(BLOQUE());            
         } else {
             funcionNodo.agregarHijo(eat(TokenType.SEMICOLON));
         }
