@@ -5,20 +5,21 @@ import com.compiler.engine.models.exceptions.ExpressionException;
 import com.compiler.engine.models.exceptions.ParserException;
 
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Set;
 import java.util.Stack;
 
 
 public class Parser {
 
-    private LinkedList<Token> tokens = new LinkedList<>();
+    private List<Token> tokens = new LinkedList<>();
     private boolean ParserError = false;
     private int lineaActual = 1;
     private TokenType Tok;
     private static int iterator = 0;
     private NodoParseTree arbolSintactico;
 
-    public Parser(LinkedList<Token> tokens) {
+    public Parser(List<Token> tokens) {
         this.tokens = tokens;
     }
 

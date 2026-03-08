@@ -24,10 +24,10 @@ public class UserInterface {
                 """);
             esc.Scan();
 
-            for (Token token : esc.Tokens) {
+            for (Token token : esc.tokens) {
                 System.out.println(token.getTokenType() + "         " + token.getLexema());
             }
-            Parser prsr = new Parser(esc.Tokens);
+            Parser prsr = new Parser(esc.tokens);
             try {
                 prsr.parse();
             } catch (ParserException e) {

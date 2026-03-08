@@ -6,9 +6,12 @@ public class Token {
     private TokenType tokenType;
     private String lexema = "";
     
-    public Token(TokenType tokenType, String lexema) {
+    public Token( TokenType tokenType, String lexema ) {
         this.tokenType = tokenType;
         this.lexema = lexema;
+    }
+    public Token( Token otro ) {
+        this( otro.tokenType, otro.lexema );
     }
 
     public TokenType getTokenType() {
