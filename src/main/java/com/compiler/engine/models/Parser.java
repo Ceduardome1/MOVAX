@@ -1,12 +1,6 @@
 package com.compiler.engine.models;
-<<<<<<< HEAD
 import com.compiler.models.tokensLexicos.Token;
 import com.compiler.models.tokensLexicos.types.TokenType;
-=======
-import com.compiler.models.tokens.Token;
-import com.compiler.models.tokens.types.TokenType;
-import com.core.dsa.Grafo.Nodo;
->>>>>>> bb90f17 (unificar como Bloques para manejar cambios en el scope, e intento chafa de empezar el semantico)
 import com.compiler.engine.models.exceptions.ExpressionException;
 import com.compiler.engine.models.exceptions.ParserException;
 

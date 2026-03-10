@@ -17,7 +17,6 @@ public class SemanticsService {
 
         // 3. Si encuentra un error, reportarlo
         // 4. Si no encuentra errores, indicar que el análisis semántico fue exitoso
-
     }
 
 
@@ -26,6 +25,7 @@ public class SemanticsService {
     }
 
     private AST checkBloque(Bloque subTree) {
+        return null;
 
     }
 
