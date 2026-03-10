@@ -8,6 +8,8 @@ public class SemanticsService {
 
     void runAnalysis(NodoParseTree parseTree) {
 
+        recorrerParseTree(parseTree);
+
         // 1. Obtener el AST del bloque principal
         AST mainAST = toAST(parseTree);
 
@@ -29,8 +31,30 @@ public class SemanticsService {
 
     }
 
+    
     private AST toAST(NodoParseTree nodo) {
+
+        //Recorrer el nodo y sus hijos, construyendo el AST correspondiente
+
+
         return null;
     }
+    
+    private void recorrerParseTree(NodoParseTree nodo) {
+        if (nodo == null) return;
+
+        if (nodo.esTerminal()) {
+            System.out.println("Terminal: " + nodo.getToken().getTokenType() + " -> " + nodo.getToken().getLexema());
+            return;
+        }
+
+        System.out.println("No terminal: " + nodo.getToken().getTokenType());
+
+        for (NodoParseTree hijo : nodo.getHijos()) {
+            recorrerParseTree(hijo);
+        }
+    }
+
+
 
 }

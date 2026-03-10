@@ -1,7 +1,9 @@
 package analisisLexico;
 
+import com.compiler.engine.models.Parser;
 import com.compiler.engine.models.Scanner;
 import com.compiler.engine.models.exceptions.CompilException;
+import com.compiler.engine.models.exceptions.ParserException;
 import com.compiler.engine.services.ProgramService;
 import com.compiler.models.tokensLexicos.Token;
 
@@ -28,8 +30,17 @@ public class AppScanner {
                 System.out.println( cE );
             }
         System.out.println("Tokens:");
-        System.out.println(tokens.toString().replace(",","\n\n")
-        );
+        System.out.println(tokens.toString().replace(",","\n\n"));
+
+        Parser prsr = new Parser(tokens);
+
+        
+        prsr.parse();
+        
+        System.out.println(prsr.getArbolSintactico().imprimirArbol())
+        ;
+
+        
     }
 
 }

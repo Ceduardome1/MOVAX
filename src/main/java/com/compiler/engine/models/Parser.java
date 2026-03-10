@@ -1,12 +1,6 @@
 package com.compiler.engine.models;
 import com.compiler.models.tokensLexicos.Token;
 import com.compiler.models.tokensLexicos.types.TokenType;
-=======
-import com.compiler.models.tokens.Token;
-import com.compiler.models.tokens.types.TokenType;
-import com.core.dsa.Grafo.Nodo;
->>>>>>> bb90f17 (unificar como Bloques para manejar cambios en el scope, e intento chafa de empezar el semantico)
-import com.core.dsa.Grafo.Nodo;
 import com.compiler.engine.models.exceptions.ExpressionException;
 import com.compiler.engine.models.exceptions.ParserException;
 
@@ -30,18 +24,12 @@ public class Parser {
     }
 
     // "El método" con mayuscula
-   public void parse() throws ParserException {
+   public void parse() {
         PROGRAMA();
-        
-        if (!this.ParserError && iterator < tokens.size()) 
-            System.err.println("Advertencia: tokens restantes despues del análisis");
-        
-        
-        if (this.ParserError) {
-            throw new ParserException("Error de sintaxis");
-        }
     }
-    private NodoParseTree PROGRAMA() throws ExpressionException {
+
+    
+    private NodoParseTree PROGRAMA() {
 
         // Crear nodo raíz del árbol
         NodoParseTree nodoPadre = new NodoParseTree("PROGRAMA");
@@ -334,7 +322,7 @@ public class Parser {
             // Procesar operadores unarios de punteros (prefijos)
             if (this.Tok == TokenType.ASTERISK && esInicioDeExpresion(operandos, operadores)) {
                 NodoParseTree operadorUnario = eat(this.Tok);
-                operadorUnario.setTipo("UNARY_" + operadorUnario.getTipo());
+                operadorUnario.setNombre("UNARY_" + operadorUnario.getToken().getTokenType().name());
                 operadores.push(operadorUnario);
                 continue;
                 // Si no es unario, se procesa como operador binario (multiplicación)
@@ -342,18 +330,17 @@ public class Parser {
 
             if (this.Tok == TokenType.MINUS && esInicioDeExpresion(operandos, operadores)) {
                 NodoParseTree operadorUnario = eat(TokenType.MINUS);
-                operadorUnario.setTipo("UNARY_MINUS");
+                operadorUnario.setNombre("UNARY_MINUS");
                 operadores.push(operadorUnario);
                 continue;
             }
 
             if (this.Tok == TokenType.PLUS && esInicioDeExpresion(operandos, operadores)) {
                 NodoParseTree operadorUnario = eat(TokenType.PLUS);
-                operadorUnario.setTipo("UNARY_PLUS");
+                operadorUnario.setNombre("UNARY_PLUS");
                 operadores.push(operadorUnario);
                 continue;
             }
-
 
 
             if (this.Tok == TokenType.AMPERSAND) {
@@ -365,7 +352,7 @@ public class Parser {
             // Procesar operador flecha (->)
             if (this.Tok == TokenType.ARROW) {
                 while (!operadores.isEmpty() && 
-                    !operadores.peek().getTipo().equals("LPAREN") &&
+                    !operadores.peek().getToken().getTokenType().name().equals("LPAREN") &&
                     getPrecedenciaDeNodo(operadores.peek()) <= this.Tok.getPrecedencia()) {
                     construirSubArbol(operandos, operadores);
                 }
@@ -405,7 +392,7 @@ public class Parser {
             else if (this.Tok.esOperador()) {
                 
                 while (!operadores.isEmpty() && 
-                    !operadores.peek().getTipo().equals("LPAREN") &&
+                    !operadores.peek().getToken().getTokenType().name().equals("LPAREN") &&
                     !esOperadorUnario(operadores.peek()) &&
                     getPrecedenciaDeNodo(operadores.peek()) <= this.Tok.getPrecedencia()) {
                     
@@ -424,12 +411,12 @@ public class Parser {
                 if (nivelParentesis > 0) {
                     
                     while (!operadores.isEmpty() && 
-                        !operadores.peek().getTipo().equals("LPAREN")) {
+                        !operadores.peek().getToken().getTokenType().name().equals("LPAREN")) {
                         construirSubArbol(operandos, operadores);
                     }
                     
                     if (!operadores.isEmpty() && 
-                        operadores.peek().getTipo().equals("LPAREN")) {
+                        operadores.peek().getToken().getTokenType().name().equals("LPAREN")) {
                         operadores.pop();
                         nivelParentesis--;
                     }
@@ -466,7 +453,7 @@ public class Parser {
 
         // Procesar operadores restantes
         while (!operadores.isEmpty()) {
-            if (operadores.peek().getTipo().equals("LPAREN")) {
+            if (operadores.peek().getToken().getTokenType().name().equals("LPAREN")) {
                 this.ParserError = true;
                 break;
             }
@@ -504,7 +491,7 @@ public class Parser {
     
     // Método auxiliar para verificar si un nodo es operador unario
     private boolean esOperadorUnario(NodoParseTree nodo) {
-        String tipo = nodo.getTipo();
+        String tipo = nodo.getToken().getTokenType().name();
         return tipo.equals("UNARY_ASTERISK") || 
         tipo.equals("UNARY_MINUS") || 
         tipo.equals("AMPERSAND") ||
@@ -514,7 +501,7 @@ public class Parser {
     // Método auxiliar para obtener precedencia de un nodo
     private int getPrecedenciaDeNodo(NodoParseTree nodo) {
         try {
-            TokenType tipo = TokenType.valueOf(nodo.getTipo());
+            TokenType tipo = TokenType.valueOf(nodo.getToken().getTokenType().name());
             return tipo.getPrecedencia();
         } catch (IllegalArgumentException e) {
             return -1;
@@ -733,7 +720,10 @@ public class Parser {
                 lexema = tokens.get(iterator).getLexema();
                         
             // Crear nodo con tipo, valor y lexema
-            NodoParseTree nodo = new NodoParseTree(this.Tok.name(), null, lexema, lineaActual);
+            Token tokenActual = this.tokens.get(iterator);
+
+            NodoParseTree nodo = new NodoParseTree(tokenActual);
+
             
             System.out.println("✓ Token consumido: " + this.Tok + " (lexema: '" + lexema + "') en línea " + lineaActual);
             Avanzar();
@@ -753,14 +743,6 @@ public class Parser {
             this.Tok = tokens.get(iterator).getTokenType();
         else 
             System.out.println("Sin errores de Parser");
-    }
-
-    public boolean isParserError() {
-        return ParserError;
-    }
-
-    public void setParserError(boolean parserError) {
-        this.ParserError = parserError;
     }
 
     public NodoParseTree getArbolSintactico() {
