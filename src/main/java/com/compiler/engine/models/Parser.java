@@ -1,5 +1,4 @@
 package com.compiler.engine.models;
-<<<<<<< HEAD
 import com.compiler.models.tokensLexicos.Token;
 import com.compiler.models.tokensLexicos.types.TokenType;
 =======
