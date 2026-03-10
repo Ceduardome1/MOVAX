@@ -12,6 +12,11 @@ public class Simbol extends TokenValor {
         valor = null;
     }
 
+    public Simbol( TokenValor valor ) {
+        super( valor );
+        valor = null;
+    }
+
     private TokenValor getValor() {
         return valor;
     }

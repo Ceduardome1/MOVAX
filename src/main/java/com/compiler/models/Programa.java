@@ -19,7 +19,6 @@ public class Programa {
         this.regex = new ListaDoble<>();
     }
 
-
     public Bloque getInstrucciones() {
         return instrucciones;
     }

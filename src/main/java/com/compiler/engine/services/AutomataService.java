@@ -38,6 +38,8 @@ public class AutomataService {
 
     public void sigEstado(boolean aceptacion) {
         estadoSig = new Estado<>(idEstadoAct, aceptacion);
+        //estadoAct.setVecino( aristaAct, estadoSig);
+        estadoAct = estadoSig;
     }
 
     public void sigToken(Token token) {

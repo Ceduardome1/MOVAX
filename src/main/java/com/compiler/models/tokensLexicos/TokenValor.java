@@ -4,13 +4,20 @@ import com.compiler.models.tokensLexicos.types.DataType;
 import com.compiler.models.tokensLexicos.types.FormatType;
 
 public class TokenValor extends Token {
-    private final DataType dataType;
-    private final FormatType formatType;
+    protected final DataType dataType;
+    protected final FormatType formatType;
 
     public TokenValor( Token token, DataType tipoDato, FormatType formato ) {
         super( token );
         this.dataType = tipoDato;
         this.formatType = formato;
+    }
+
+    public TokenValor(TokenValor otro) {
+        this(
+                new Token( otro.linea, otro.columna, otro.tokenType, otro.lexema)
+                , otro.dataType, otro.formatType
+        );
     }
 
     public FormatType getFormatType() {
