@@ -1,133 +1,122 @@
 package com.compiler.engine.models;
 
-import java.util.*;
+import java.util.LinkedList;
+import java.util.List;
+
+import com.compiler.models.tokensLexicos.Token;
 
 public class NodoParseTree {
-    private String tipo;
-    private String valor;
-    private String lexema;
-    private int linea;
-    private LinkedList<NodoParseTree> hijos;
-    
-    // Constructor simple - solo tipo
-    public NodoParseTree(String tipo) {
-        this.tipo = tipo;
-        this.valor = "";
-        this.lexema = "";
-        this.linea = 1;
-        this.hijos = new LinkedList<>();
-    }
-    
-    // Constructor completo - tipo, valor, lexema, línea
-    public NodoParseTree(String tipo, String valor, String lexema, int linea) {
-        this.tipo = tipo;
-        this.valor = valor != null ? valor : "";
-        this.lexema = lexema != null ? lexema : "";
-        this.linea = linea;
-        this.hijos = new LinkedList<>();
-    }
-    
-    // Agregar un hijo al nodo
 
+    private String nombre = "";
+    private Token token = null;
+    private LinkedList<NodoParseTree> hijos = new LinkedList<>();
+
+    public NodoParseTree(String nombre, Token token) {
+        this.nombre = nombre;
+        this.token = token;
+        if (this.hijos == null) {
+            this.hijos = new LinkedList<>();
+        }
+    }
+
+    public NodoParseTree(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public NodoParseTree(Token token) {
+        this.token = token;
+        if (this.nombre == null || this.nombre.isEmpty()) {
+            this.nombre = token != null ? token.getTokenType().name() : "";
+        }
+    }
+
+    // Agregar un hijo al nodo
     public void agregarHijo(NodoParseTree hijo) {
         if (hijo != null) {
             this.hijos.add(hijo);
             // VISTA.dibujarNodo(this, hijo);
         }
     }
-    
-    // Getters
-    public String getTipo() { 
-        return tipo; 
-    }
-    
-    public String getValor() { 
-        return valor; 
-    }
-    
-    public String getLexema() { 
-        return lexema; 
-    }
-    
-    public int getLinea() { 
-        return linea; 
-    }
-    
-    public List<NodoParseTree> getHijos() { 
-        return hijos; 
-    }
-    
-    public boolean esTerminal() { 
-        return hijos.isEmpty(); 
-    }
-    
-    // Setters (por si se necesitan)
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
-    }
-    
-    public void setValor(String valor) {
-        this.valor = valor;
-    }
-    
-    public void setLexema(String lexema) {
-        this.lexema = lexema;
-    }
-    
-    public void setLinea(int linea) {
-        this.linea = linea;
-    }
-    
+
     public String imprimirArbol() {
         return imprimirArbol("", true);
     }
-    
+
     private String imprimirArbol(String prefijo, boolean esUltimo) {
         StringBuilder sb = new StringBuilder();
-        
+
         // Imprimir el nodo actual
         sb.append(prefijo);
-        sb.append(esUltimo ? "└── " : "├── ");
-        sb.append(tipo);
-        
+        sb.append(esUltimo ? "`-- " : "|-- ");
+        sb.append(getEtiquetaNodo());
+
         // Agregar lexema si existe
-        if (lexema != null && !lexema.isEmpty()) {
-            sb.append(" [").append(getLexema()).append("]");
+        if (this.token != null && token.getTokenType() != null) {
+            sb.append(" (").append(token.getLexema()).append(")");
         }
-        // Si no hay lexema pero hay valor, mostrar valor
-        else if (valor != null && !valor.isEmpty() && !valor.equals(tipo)) {
-            sb.append(" (").append(getTipo()).append(")");
-        }
-        
+
         sb.append("\n");
-        
+
         // Imprimir los hijos
         for (int i = 0; i < hijos.size(); i++) {
             boolean ultimoHijo = (i == hijos.size() - 1);
-            String nuevoPrefijo = prefijo + (esUltimo ? "    " : "│   ");
+            String nuevoPrefijo = prefijo + (esUltimo ? "    " : "|   ");
             sb.append(hijos.get(i).imprimirArbol(nuevoPrefijo, ultimoHijo));
         }
-        
+
         return sb.toString();
     }
-    
+
+    private String getEtiquetaNodo() {
+        if (nombre != null && !nombre.isEmpty()) {
+            return nombre;
+        }
+        if (token != null && token.getTokenType() != null) {
+            return token.getTokenType().name();
+        }
+        return "<nodo>";
+    }
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("NodoParseTree{");
-        sb.append("tipo='").append(tipo).append('\'');
-        if (lexema != null && !lexema.isEmpty()) {
-            sb.append(", lexema='").append(lexema).append('\'');
+        if (token != null) {
+            sb.append("tipo='").append(token.getTokenType().name()).append('\'');
+            if (token.getLexema() != null && !token.getLexema().isEmpty()) {
+                sb.append(", lexema='").append(token.getLexema()).append('\'');
+            }
+            sb.append(", linea=").append(token.getLinea());
+            sb.append(", columna=").append(token.getColumna());
+        } else {
+            sb.append("nombre='").append(nombre).append('\'');
         }
-        if (valor != null && !valor.isEmpty() && !valor.equals(tipo)) {
-            sb.append(", valor='").append(valor).append('\'');
-        }
-        sb.append(", linea=").append(linea);
         sb.append(", hijos=").append(hijos.size());
         sb.append('}');
         return sb.toString();
     }
 
-    
-    
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public List<NodoParseTree> getHijos() {
+        return hijos;
+    }
+
+    public boolean esTerminal() {
+        return hijos.isEmpty();
+    }
+
+    public Token getToken() {
+        return token;
+    }
+
+    public void setToken(Token token) {
+        this.token = token;
+    }
 }

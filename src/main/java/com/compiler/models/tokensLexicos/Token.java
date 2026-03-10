@@ -30,5 +30,11 @@ public class Token {
     public String toString() {
         return String.format("[%d][%d] Token[type=%s lexema=%s]", linea, columna, tokenType, lexema);
     }
+    public int getColumna() {
+        return columna;
+    }
 
+    public int getLinea() {
+        return linea;
+    }
 }
