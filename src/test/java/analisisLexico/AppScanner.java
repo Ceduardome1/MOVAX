@@ -14,10 +14,11 @@ public class AppScanner {
 
     public static void main(String[] args) {
         String code = "int main() {\n" +
-                "    int a = -5*-5;\n" +
-                "    int b = 10;\n" +
+                "    \"Hola mundo\n" +
+                "    int a = -005*-5;\n" +
+                "    int b = 0x10;\n" +
                 "    int sum = a + b;\n" +
-                "    return sum;\n" +
+                "    return 0;\n" +
                 "}";
 
         ProgramService programService = new ProgramService();
@@ -32,12 +33,12 @@ public class AppScanner {
         System.out.println("Tokens:");
         System.out.println(tokens.toString().replace(",","\n\n"));
 
-        Parser prsr = new Parser(tokens);
+        //Parser prsr = new Parser( tokens );
 
         
-        prsr.parse();
+       // prsr.parse();
         
-        System.out.println(prsr.getArbolSintactico().imprimirArbol())
+      //  System.out.println(prsr.getArbolSintactico().imprimirArbol())
         ;
 
         

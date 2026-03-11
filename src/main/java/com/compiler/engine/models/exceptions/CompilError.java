@@ -1,21 +1,23 @@
 //EXCEPCIONES DE CRITICIDAD ALTA, QUE DETIENEN LA COMPILACION, COMO ERRORES DE SINTAXIS, SEMANTICA, ETC
 package com.compiler.engine.models.exceptions;
 
+import com.compiler.models.tokensLexicos.TokenError;
+
 import java.util.LinkedList;
 import java.util.List;
 
 public class CompilError extends Exception {
 
-    private final List<com.compiler.models.tokensLexicos.CompilError> errores;
+    private final List<TokenError> errores;
     private String descripcion;
     private final CompilExceptionType tipo;
 
     public CompilError(CompilExceptionType tipo ) {
-        errores = new LinkedList<com.compiler.models.tokensLexicos.CompilError>();
+        errores = new LinkedList<TokenError>();
         this.tipo = tipo;
     }
 
-    public void agregarError( com.compiler.models.tokensLexicos.CompilError error ) {
+    public void agregarError( TokenError error ) {
         errores.add( error );
     }
 
@@ -31,7 +33,7 @@ public class CompilError extends Exception {
         return tipo;
     }
 
-    public List<com.compiler.models.tokensLexicos.CompilError> getErrores() {
+    public List<TokenError> getErrores() {
         return errores;
     }
 
