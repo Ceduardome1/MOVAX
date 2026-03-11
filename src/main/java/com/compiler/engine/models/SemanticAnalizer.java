@@ -22,53 +22,52 @@ public class SemanticAnalizer {
     private void visit(NodoParseTree node) {
         if (node == null) return;
 
-        switch (node.getNombre()) {
-            case "PROGRAMA":
+        switch (node.getProdType()) {
+
+            case PROGRAMA:
                 for (NodoParseTree h : node.getHijos()) 
                     visit(h);
                 break;
 
-            case "BLOQUE":
+            case BLOQUE:
                 symbols.pushScope();
                 for (NodoParseTree h : node.getHijos()) visit(h);
                 symbols.popScope();
                 break;
 
-            case "FUNCION":
+            case FUNCION:
                 // 1) extraer tipo + identificador
                 Token tokenRet = node.getHijos().get(0).getToken();
                 Token tokenId = node.getHijos().get(1).getToken();
                                 
-                // 2) set currentFunctionReturn
+                // 2) set currentFunctionReturn y Name
                 currentFunctionReturn = DataType.fromToken(tokenRet);
+                currentFunctionName = tokenId.getLexema();
 
                 // 3) insertar en tabla
                 symbols.InsertarSimbolo(new Simbol(tokenId, currentFunctionReturn));
-
-                // 4) insertar parámetros (si los hay)
-
                 
                 break;
 
-            case "PARAMS":
+            case PARAMS:
                 
+                break;
 
-            case "DECLARACION":
+            case DECLARACION:
                 // extraer tipo + identificador
                 // validar duplicados en mismo scope
                 break;
 
-            case "ASIGNACION":
+            case ASIGNACION:
                 // validar variable
-                // tipoLHS vs inferType(RHS)
                 break;
 
-            case "IF":
-            case "FOR":
+            case IF:
+            case FOR:
                 // inferType(cond) == BOOLEANO ?
                 break;
 
-            case "RETURN":
+            case RETURN:
                 // comparar con currentFunctionReturn
                 break;
 
@@ -77,19 +76,31 @@ public class SemanticAnalizer {
                     visit(h);
         }
     }
-
-    private DataType inferType(NodoParseTree expr) {
-        // resolver por token/nombre y operadores
-        return DataType.ENTERO; // ejemplo
-    }
 }
 
 class Parametro {
-    String nombre;
-    DataType tipo;
+
+    private String nombre;
+    private DataType tipo;
 
     public Parametro(String nombre, DataType tipo) {
         this.nombre = nombre;
+        this.tipo = tipo;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public DataType getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(DataType tipo) {
         this.tipo = tipo;
     }
 }

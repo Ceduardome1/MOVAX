@@ -561,7 +561,7 @@ public class Scanner {
 
         if (carAct == '&') {
             lexema.append(carAct);
-            agregarToken( TokenType.AMPERSAND );
+            agregarToken( TokenType.AND );
             sigCar();
             return true;
         }

@@ -14,7 +14,7 @@ public class AppScanner {
 
     public static void main(String[] args) {
         String code = "int main() {\n" +
-                "    int a = 5;\n" +
+                "    int a = -5*-5;\n" +
                 "    int b = 10;\n" +
                 "    int sum = a + b;\n" +
                 "    return sum;\n" +

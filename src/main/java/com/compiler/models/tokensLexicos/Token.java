@@ -5,7 +5,7 @@ import com.compiler.models.tokensLexicos.types.TokenType;
 public class Token {
 
     private final int linea, columna;
-    private final TokenType tokenType;
+    private TokenType tokenType;
     private final String lexema;
     
     public Token(int linea, int columna, TokenType tokenType, String lexema ) {
@@ -21,6 +21,10 @@ public class Token {
 
     public TokenType getTokenType() {
         return tokenType;
+    }
+
+    public void setTokenType(TokenType t) {
+        this.tokenType = t;
     }
 
     public String getLexema() {
