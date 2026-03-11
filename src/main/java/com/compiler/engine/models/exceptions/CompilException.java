@@ -1,3 +1,4 @@
+//EXCEPCIONES DE CRITICIDAD BAJA, SE PUEDEN RECUPERAR, PERO SE DEBE INFORMAR AL USUARIO DE LOS ERRORES ENCONTRADOS
 package com.compiler.engine.models.exceptions;
 
 import com.compiler.models.tokensLexicos.CompilError;
