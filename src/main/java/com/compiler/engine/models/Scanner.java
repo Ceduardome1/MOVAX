@@ -78,8 +78,13 @@ public class Scanner {
             carAct = chars[iCar];
 
             if ( esCaracterFormato() || esPalabra() || esNumero()
+<<<<<<< HEAD
                     || esOperador() || esPuntuacion()
                     || esCadena() || esComentario() )
+=======
+                    || esOperador() || esComentario()
+                    || esPuntuacion() || esCadena() )
+>>>>>>> 9bc3830 ("260312_Ajustes_Scanner")
                 continue;
                 agregarError(new Token( lineaIn, columnaIn, TokenType.UNKNOWN, String.valueOf(carAct)), "Token Desconocido");
                 iCar++;
@@ -152,13 +157,21 @@ public class Scanner {
 
     private void agregarSimbolo(TokenType tipo, DataType dataType) {
         agregarToken( new Simbol(
+<<<<<<< HEAD
                 new Token( lineaIn, columnaIn, tipo, lexema.toString()), dataType)
+=======
+                new Token( lineaActual, columnaActual, tipo, lexema.toString()), dataType)
+>>>>>>> 9bc3830 ("260312_Ajustes_Scanner")
         );
     }
 
     private void agregarValor(TokenType tipo, DataType dataType, FormatType formatType) {
         agregarToken( new TokenValor(
+<<<<<<< HEAD
                         new Token( lineaIn, columnaIn, tipo, lexema.toString())
+=======
+                        new Token( lineaActual, columnaActual, tipo, lexema.toString())
+>>>>>>> 9bc3830 ("260312_Ajustes_Scanner")
                         , dataType, formatType
                 )
         );
@@ -190,6 +203,7 @@ public class Scanner {
 
     //REGEX:
     private boolean esCadena() {
+<<<<<<< HEAD
             if (carAct != '"') return false;
         automata.setEstadoTypeAct(EstadoType.PUNTUACION);
         sigCar(); // saltar "
@@ -224,6 +238,36 @@ public class Scanner {
                     sigCar(); // cerrar "
                     automata.sigToken( token );
                     agregarToken( token );
+=======
+        if (carAct != '"') return false;
+        int lineaIn = lineaActual, colIn = columnaActual;
+        sigCar(); // saltar "
+        carAct = chars[iCar];
+
+                while ( iCar < chars.length && carAct != '"' ) {
+
+                        if (carAct == '\\') {
+
+                                if ( !hayMas() ) {
+                                    agregarError("Escape incompleto", TokenType.STRING);
+                                    break;
+                                }
+
+                            char escapado = traducirEscape(chars[iCar + 1]);
+                            lexema.append(escapado);
+                            sigCar();
+
+                        } else lexema.append(carAct);
+
+                    sigCar();
+                    carAct = chars[iCar];
+                }
+
+            Token token = new Token( lineaIn, colIn, TokenType.STRING, lexema.toString() );
+                if (iCar < chars.length && carAct == '"') {
+                    agregarToken( token );
+                    sigCar(); // cerrar "
+>>>>>>> 9bc3830 ("260312_Ajustes_Scanner")
                 } else
                     agregarError(token, "Cadena no cerrada");
 
@@ -323,6 +367,7 @@ public class Scanner {
         return false;
     }
 
+<<<<<<< HEAD
     private void comentarioSimple(){
         automata.setEstadoTypeAct(EstadoType.PUNTUACION);
         lexema.append('/');
@@ -359,6 +404,13 @@ public class Scanner {
 
             automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append('*');
+=======
+    private boolean esCaracterFormato() {
+        if (Character.isWhitespace(carAct)) {
+                if (carAct == '\n' || carAct == '\r')
+                    sigLinea();
+                else if( carAct == '\t' ) columnaActual += 4;
+>>>>>>> 9bc3830 ("260312_Ajustes_Scanner")
             sigCar();
             lexema.append('/');
             sigCar();
