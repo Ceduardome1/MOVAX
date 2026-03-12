@@ -1,16 +1,16 @@
 #include <stdio.h>
+#include <stdbool.h>
 
 void bubbleSort(int nums[], int length);
 void quickSort(int nums[], int inicio, int fin);
 int getNumber();
 
 int main(){
-    int i = 43;
-    int p = -12;
-    for (char t = getNumber()+1; t < 20; i++) {
-        printf("%d", t);
-    }
     
+    int a = true + 4;
+
+    printf("%d", a);
+
     return 0;
 }
 
