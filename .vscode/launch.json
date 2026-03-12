@@ -3,6 +3,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "AppScanner",
+            "request": "launch",
+            "mainClass": "analisisLexico.AppScanner",
+            "projectName": "MOVAX"
+        },
+        {
+            "type": "java",
             "name": "Compilador",
             "request": "launch",
             "mainClass": "compilador.Compilador",

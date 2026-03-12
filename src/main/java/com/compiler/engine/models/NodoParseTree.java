@@ -1,7 +1,6 @@
 package com.compiler.engine.models;
 
 import java.util.LinkedList;
-import java.util.List;
 
 import com.compiler.models.tokensLexicos.Token;
 
@@ -49,7 +48,7 @@ public class NodoParseTree {
 
         // Agregar lexema si existe
         if (this.token != null && token.getTokenType() != null) {
-            sb.append(" (").append(token.getLexema()).append(")");
+            sb.append(token.getLexema());
         }
 
         sb.append("\n");
@@ -65,7 +64,7 @@ public class NodoParseTree {
     }
 
 
-    public List<NodoParseTree> getHijos() {
+    public LinkedList<NodoParseTree> getHijos() {
         return hijos;
     }
 
@@ -87,5 +86,26 @@ public class NodoParseTree {
 
     public void setProdType(ProductionType prodType) {
         this.prodType = prodType;
+    }
+
+    public boolean esDespreciableParaAST() {
+        if (this.token == null && this.prodType == null) 
+            return true;
+
+        if (this.token.getTokenType() == null)
+            return false;
+
+        switch (this.token.getTokenType()) {
+            case LBRACE: return true;
+            case RBRACE: return true;
+            case LPAREN: return true;
+            case RPAREN: return true;
+            case LBRACKET: return true;
+            case RBRACKET: return true;
+            case SEMICOLON: return true;
+            case COMMA: return true;
+
+            default: return false;
+        }
     }
 }
