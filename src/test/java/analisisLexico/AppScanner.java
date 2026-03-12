@@ -13,8 +13,8 @@ import java.util.List;
 public class AppScanner {
 
     public static void main(String[] args) {
+
         String code = "int main() {\n" +
-                "    \"Hola mundo\n" +
                 "    int a = -005*-5;\n" +
                 "    int b = 0x10;\n" +
                 "    int sum = a + b;\n" +
@@ -30,8 +30,10 @@ public class AppScanner {
                 System.out.println("Errores:");
                 System.out.println( cE );
             }
-        System.out.println("Tokens:");
-        System.out.println(tokens.toString().replace(",","\n\n"));
+            finally {
+                System.out.println("Tokens:");
+                System.out.println(tokens.toString().replace(",","\n\n"));
+            }
 
         //Parser prsr = new Parser( tokens );
 

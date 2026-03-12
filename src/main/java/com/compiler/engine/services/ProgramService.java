@@ -25,9 +25,10 @@ public class ProgramService {
             throw exception;
     }
 
-    public void agregarError( Token token, String msg ) {
+    public TokenError agregarError(Token token, String msg ) {
         TokenError error = new TokenError( token, msg );
         exception.agregarError( error );
+        return error;
     }
 
     public void sigToken(Token token) {
