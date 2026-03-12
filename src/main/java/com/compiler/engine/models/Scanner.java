@@ -74,7 +74,7 @@ public class Scanner {
 
             carAct = chars[iCar];
 
-            if (esSaltoLinea() || esPalabra() || esNumero()
+            if ( esSaltoLinea() || esPalabra() || esNumero()
                     || esOperador() || esComentario()
                     || esPuntuacion() || esCadena() )
                 continue;
@@ -118,11 +118,15 @@ public class Scanner {
         lexema.setLength(0);
     }
 
-    private void agregarError(String msg, TokenType tokenType) {
-        agregarError(new Token( lineaActual, columnaActual, tokenType, lexema.toString()), msg);
+    private void agregarError( String msg, TokenType tokenType ) {
+        agregarError(
+                new Token(
+                        lineaActual, columnaActual, tokenType, lexema.toString()
+                ), msg
+        );
     }
 
-    private void agregarError(Token token, String msg) {
+    private void agregarError( Token token, String msg ) {
         programa.agregarError(token, msg);
         agregarToken(token);
     }
@@ -171,6 +175,8 @@ public class Scanner {
         sigCar(); // saltar "
 
         while (iCar < chars.length && chars[iCar] != '"') {
+
+            if( esSaltoLinea() ) continue; //CONTABILIZAR SALTOS
 
             if (chars[iCar] == '\\') {
 
@@ -343,9 +349,8 @@ public class Scanner {
 //numeros binarios y hexadecimales
         if (chars[iCar] == '0' && hayMas()) {
 
-            lexema.append('0');
-
             if (chars[iCar + 1] == 'b' || chars[iCar + 1] == 'B') {
+                lexema.append('0');
                 lexema.append(chars[iCar + 1]);
                 sigCar();sigCar();
 
@@ -362,6 +367,7 @@ public class Scanner {
             }
 
             if (chars[iCar + 1] == 'x' || chars[iCar + 1] == 'X') {
+                lexema.append('0');
                 lexema.append(chars[iCar + 1]);
                 sigCar();sigCar();
 

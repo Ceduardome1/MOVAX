@@ -74,12 +74,12 @@ public class AppScanner {
         System.out.println("Tokens:");
         System.out.println(tokens.toString().replace(",","\n\n"));
 
-        Parser prsr = new Parser(tokens);
+        //Parser prsr = new Parser( tokens );
 
         
-        prsr.parse();
+       // prsr.parse();
         
-        System.out.println(prsr.getArbolSintactico().imprimirArbol())
+      //  System.out.println(prsr.getArbolSintactico().imprimirArbol())
         ;
 
         

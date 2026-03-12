@@ -1,23 +1,23 @@
 //EXCEPCIONES DE CRITICIDAD BAJA, SE PUEDEN RECUPERAR, PERO SE DEBE INFORMAR AL USUARIO DE LOS ERRORES ENCONTRADOS
 package com.compiler.engine.models.exceptions;
 
-import com.compiler.models.tokensLexicos.CompilError;
+import com.compiler.models.tokensLexicos.TokenError;
 
 import java.util.LinkedList;
 import java.util.List;
 
 public class CompilException extends Exception {
 
-    private final List<CompilError> errores;
+    private final List<TokenError> errores;
     private String descripcion;
     private final CompilExceptionType tipo;
 
     public CompilException( CompilExceptionType tipo ) {
-        errores = new LinkedList< CompilError >();
+        errores = new LinkedList<TokenError>();
         this.tipo = tipo;
     }
 
-    public void agregarError( CompilError error ) {
+    public void agregarError( TokenError error ) {
         errores.add( error );
     }
 
@@ -33,7 +33,7 @@ public class CompilException extends Exception {
         return tipo;
     }
 
-    public List< CompilError> getErrores() {
+    public List<TokenError> getErrores() {
         return errores;
     }
 

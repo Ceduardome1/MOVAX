@@ -16,7 +16,7 @@ public class Token {
     }
 
     public Token(Token otro ) {
-        this( otro.columna, otro.linea, otro.tokenType, otro.lexema );
+        this( otro.linea, otro.columna, otro.tokenType, otro.lexema );
     }
 
     public TokenType getTokenType() {
