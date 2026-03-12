@@ -4,9 +4,9 @@ import com.compiler.models.tokensLexicos.types.TokenType;
 
 public class Token {
 
-    private final int linea, columna;
-    private TokenType tokenType;
-    private final String lexema;
+    protected final int linea, columna;
+    protected TokenType tokenType;
+    protected final String lexema;
     
     public Token(int linea, int columna, TokenType tokenType, String lexema ) {
         this.linea = linea;
