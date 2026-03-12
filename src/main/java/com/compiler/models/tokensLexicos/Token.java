@@ -4,9 +4,9 @@ import com.compiler.models.tokensLexicos.types.TokenType;
 
 public class Token {
 
-    protected final int linea, columna;
-    protected final TokenType tokenType;
-    protected final String lexema;
+    private final int linea, columna;
+    private TokenType tokenType;
+    private final String lexema;
     
     public Token(int linea, int columna, TokenType tokenType, String lexema ) {
         this.linea = linea;
@@ -16,11 +16,15 @@ public class Token {
     }
 
     public Token(Token otro ) {
-        this( otro.columna, otro.linea, otro.tokenType, otro.lexema );
+        this( otro.linea, otro.columna, otro.tokenType, otro.lexema );
     }
 
     public TokenType getTokenType() {
         return tokenType;
+    }
+
+    public void setTokenType(TokenType t) {
+        this.tokenType = t;
     }
 
     public String getLexema() {
@@ -30,5 +34,11 @@ public class Token {
     public String toString() {
         return String.format("[%d][%d] Token[type=%s lexema=%s]", linea, columna, tokenType, lexema);
     }
+    public int getColumna() {
+        return columna;
+    }
 
+    public int getLinea() {
+        return linea;
+    }
 }

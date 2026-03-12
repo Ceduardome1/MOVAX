@@ -1,7 +1,7 @@
 package com.compiler.engine.services;
 
 import com.compiler.models.Automata;
-import com.compiler.models.tokensLexicos.CompilError;
+import com.compiler.models.tokensLexicos.TokenError;
 import com.compiler.engine.models.exceptions.CompilException;
 import com.compiler.models.Programa;
 import com.compiler.models.tokensLexicos.Token;
@@ -25,9 +25,10 @@ public class ProgramService {
             throw exception;
     }
 
-    public void agregarError( Token token, String msg ) {
-        CompilError error = new CompilError( token, msg );
+    public TokenError agregarError(Token token, String msg ) {
+        TokenError error = new TokenError( token, msg );
         exception.agregarError( error );
+        return error;
     }
 
     public void sigToken(Token token) {
