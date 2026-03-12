@@ -5,6 +5,7 @@ import com.compiler.engine.models.exceptions.CompilExceptionType;
 import com.compiler.engine.services.AutomataService;
 import com.compiler.engine.services.ProgramService;
 import com.compiler.models.tokensLexicos.Token;
+import com.compiler.models.tokensLexicos.TokenError;
 import com.compiler.models.tokensLexicos.TokenValor;
 import com.compiler.models.tokensLexicos.types.DataType;
 import com.compiler.models.tokensLexicos.types.FormatType;
@@ -74,7 +75,7 @@ public class Scanner {
 
             carAct = chars[iCar];
 
-            if ( esSaltoLinea() || esPalabra() || esNumero()
+            if ( esCaracterFormato() || esPalabra() || esNumero()
                     || esOperador() || esComentario()
                     || esPuntuacion() || esCadena() )
                 continue;
@@ -127,18 +128,18 @@ public class Scanner {
     }
 
     private void agregarError( Token token, String msg ) {
-        programa.agregarError(token, msg);
-        agregarToken(token);
+        TokenError error = programa.agregarError(token, msg);
+        agregarToken(error);
     }
 
     private void agregarSimbolo(TokenType tipo, DataType dataType) {
-        agregarToken(new Simbol(
+        agregarToken( new Simbol(
                 new Token( lineaActual, columnaActual, tipo, lexema.toString()), dataType)
         );
     }
 
     private void agregarValor(TokenType tipo, DataType dataType, FormatType formatType) {
-        agregarToken(new TokenValor(
+        agregarToken( new TokenValor(
                         new Token( lineaActual, columnaActual, tipo, lexema.toString())
                         , dataType, formatType
                 )
@@ -172,35 +173,35 @@ public class Scanner {
     //REGEX:
     private boolean esCadena() {
         if (carAct != '"') return false;
+        int lineaIn = lineaActual, colIn = columnaActual;
         sigCar(); // saltar "
+        carAct = chars[iCar];
 
-        while (iCar < chars.length && chars[iCar] != '"') {
+                while ( iCar < chars.length && carAct != '"' ) {
 
-            if( esSaltoLinea() ) continue; //CONTABILIZAR SALTOS
+                        if (carAct == '\\') {
 
-            if (chars[iCar] == '\\') {
+                                if ( !hayMas() ) {
+                                    agregarError("Escape incompleto", TokenType.STRING);
+                                    break;
+                                }
 
-                if (iCar + 1 >= chars.length) {
-                    agregarError("Escape incompleto", TokenType.STRING);
-                    break;
+                            char escapado = traducirEscape(chars[iCar + 1]);
+                            lexema.append(escapado);
+                            sigCar();
+
+                        } else lexema.append(carAct);
+
+                    sigCar();
+                    carAct = chars[iCar];
                 }
 
-                char escapado = traducirEscape(chars[iCar + 1]);
-                lexema.append(escapado);
-                sigCar();
-                sigCar();
-
-            } else {
-                lexema.append(chars[iCar]);
-                sigCar();
-            }
-        }
-
-        if (iCar < chars.length && chars[iCar] == '"') {
-            sigCar(); // cerrar "
-            agregarToken(TokenType.STRING);
-        } else
-            agregarError("Cadena no cerrada", TokenType.STRING);
+            Token token = new Token( lineaIn, colIn, TokenType.STRING, lexema.toString() );
+                if (iCar < chars.length && carAct == '"') {
+                    agregarToken( token );
+                    sigCar(); // cerrar "
+                } else
+                    agregarError(token, "Cadena no cerrada");
 
         return true;
     }
@@ -290,12 +291,11 @@ public class Scanner {
         return false;
     }
 
-    private boolean esSaltoLinea() {
+    private boolean esCaracterFormato() {
         if (Character.isWhitespace(carAct)) {
-            if (carAct == '\n' || carAct == '\r')
-                sigLinea();
-            else if( carAct == '\t' ) columnaActual += 4;
-
+                if (carAct == '\n' || carAct == '\r')
+                    sigLinea();
+                else if( carAct == '\t' ) columnaActual += 4;
             sigCar();
             return true;
         }

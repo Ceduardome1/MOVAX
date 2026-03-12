@@ -12,30 +12,13 @@ import java.util.List;
 public class AppScanner {
 
     public static void main(String[] args) {
-        String code = """
-            int sum(int a, int b);
-            void foo();               
-            int main(){
-                int X = 2;
-                X = sum(3);
-                for(int i = 0; i<10; i++){
-                    printf("hello world");
-                    int r = 23;
-                    
-                }
-                
-                return 0;
-            }
 
-            int sum(int a, int b){
-                return a + b;
-            }
-
-            void foo(){
-                return;
-            }
-
-            """;
+        String code = "int main() {\n" +
+                "    int a = -005*-5;\n" +
+                "    int b = 0x10;\n" +
+                "    int sum = a + b;\n" +
+                "    return 0;\n" +
+                "}";
 
         ProgramService programService = new ProgramService();
         Scanner scanner = new Scanner( programService );
@@ -46,8 +29,10 @@ public class AppScanner {
                 System.out.println("Errores:");
                 System.out.println( cE );
             }
-        System.out.println("Tokens:");
-        System.out.println(tokens.toString().replace(",","\n\n"));
+            finally {
+                System.out.println("Tokens:");
+                System.out.println(tokens.toString().replace(",","\n\n"));
+            }
 
         Parser prsr = new Parser( tokens , programService);
         prsr.parse();
