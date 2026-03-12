@@ -74,7 +74,7 @@ public class Scanner {
 
             carAct = chars[iCar];
 
-            if (esSaltoLinea() || esPalabra() || esNumero()
+            if ( esSaltoLinea() || esPalabra() || esNumero()
                     || esOperador() || esComentario()
                     || esPuntuacion() || esCadena() )
                 continue;
@@ -118,11 +118,15 @@ public class Scanner {
         lexema.setLength(0);
     }
 
-    private void agregarError(String msg, TokenType tokenType) {
-        agregarError(new Token( lineaActual, columnaActual, tokenType, lexema.toString()), msg);
+    private void agregarError( String msg, TokenType tokenType ) {
+        agregarError(
+                new Token(
+                        lineaActual, columnaActual, tokenType, lexema.toString()
+                ), msg
+        );
     }
 
-    private void agregarError(Token token, String msg) {
+    private void agregarError( Token token, String msg ) {
         programa.agregarError(token, msg);
         agregarToken(token);
     }
@@ -172,6 +176,8 @@ public class Scanner {
 
         while (iCar < chars.length && chars[iCar] != '"') {
 
+            if( esSaltoLinea() ) continue; //CONTABILIZAR SALTOS
+
             if (chars[iCar] == '\\') {
 
                 if (iCar + 1 >= chars.length) {
@@ -203,55 +209,55 @@ public class Scanner {
 
         if (carAct == '(') {
             lexema.append(carAct);
-            agregarToken( TokenType.LPAREN );
             sigCar();
+            agregarToken( TokenType.LPAREN );
             return true;
         }
 
         if (carAct == ')') {
             lexema.append(carAct);
-            agregarToken( TokenType.RPAREN);
             sigCar();
+            agregarToken( TokenType.RPAREN);
             return true;
         }
 
         if (carAct == '{') {
             lexema.append(carAct);
-            agregarToken( TokenType.LBRACE );
             sigCar();
+            agregarToken( TokenType.LBRACE );
             return true;
         }
 
         if (carAct == '}') {
             lexema.append(carAct);
-            agregarToken( TokenType.RBRACE );
             sigCar();
+            agregarToken( TokenType.RBRACE );
             return true;
         }
 
         if (carAct == '[') {
             lexema.append(carAct);
-            agregarToken( TokenType.LBRACKET );
             sigCar();
+            agregarToken( TokenType.LBRACKET );
             return true;
         }
 
         if (carAct == ']') {
             lexema.append(carAct);
-            agregarToken( TokenType.RBRACKET );
             sigCar();
+            agregarToken( TokenType.RBRACKET );
             return true;
         }
         if (carAct == ';') {
             lexema.append(carAct);
-            agregarToken( TokenType.SEMICOLON );
             sigCar();
+            agregarToken( TokenType.SEMICOLON );
             return true;
         }
         if (carAct == ',') {
             lexema.append(carAct);
-            agregarToken( TokenType.COMMA );
             sigCar();
+            agregarToken( TokenType.COMMA );
             return true;
         }
 
@@ -265,19 +271,18 @@ public class Scanner {
 
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
-                agregarToken(TokenType.DIV_ASSIGN); // /=
                 sigCar();
+                agregarToken(TokenType.DIV_ASSIGN); // /=
             } else if (iCar < chars.length && chars[iCar] == '/') {
                 lexema.append('/');
-                agregarToken(TokenType.LINE_COMMENT); // //
                 sigCar();
+                agregarToken(TokenType.LINE_COMMENT); // //
             } else if (iCar < chars.length && chars[iCar] == '*') {
                 lexema.append('*');
-                agregarToken(TokenType.LBLOCK_COMMENT); // /*
                 sigCar();
-            } else {
+                agregarToken(TokenType.LBLOCK_COMMENT); // /*
+            } else
                 agregarToken(TokenType.DIV); // /
-            }
 
             return true;
         }
@@ -344,11 +349,10 @@ public class Scanner {
 //numeros binarios y hexadecimales
         if (chars[iCar] == '0' && hayMas()) {
 
-            lexema.append('0');
-
             if (chars[iCar + 1] == 'b' || chars[iCar + 1] == 'B') {
+                lexema.append('0');
                 lexema.append(chars[iCar + 1]);
-                iCar += 2;
+                sigCar();sigCar();
 
                 while (iCar < chars.length && (chars[iCar] == '0' || chars[iCar] == '1')) {
                     lexema.append(chars[iCar]);
@@ -363,8 +367,9 @@ public class Scanner {
             }
 
             if (chars[iCar + 1] == 'x' || chars[iCar + 1] == 'X') {
+                lexema.append('0');
                 lexema.append(chars[iCar + 1]);
-                iCar += 2;
+                sigCar();sigCar();
 
                 while (iCar < chars.length &&
                         (Character.isDigit(chars[iCar]) ||
@@ -477,8 +482,8 @@ public class Scanner {
             sigCar();
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
-                agregarToken(TokenType.LE);
                 sigCar();
+                agregarToken(TokenType.LE);
             } else agregarToken(TokenType.LT);
             return true;
         }
@@ -488,8 +493,8 @@ public class Scanner {
             sigCar();
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
-                agregarToken(TokenType.GE);
                 sigCar();
+                agregarToken(TokenType.GE);
             } else agregarToken(TokenType.GT);
             return true;
         }
@@ -499,12 +504,12 @@ public class Scanner {
             sigCar();
                 if (iCar < chars.length && chars[iCar] == '+') {
                     lexema.append('+');
-                    agregarToken(TokenType.INC);   // ++
                     sigCar();
+                    agregarToken(TokenType.INC);   // ++
                 } else if (iCar < chars.length && chars[iCar] == '=') {
                     lexema.append('=');
-                    agregarToken(TokenType.PLUS_ASSIGN); // +=
                     sigCar();
+                    agregarToken(TokenType.PLUS_ASSIGN); // +=
                 } else agregarToken(TokenType.PLUS); // +
             return true;
         }
@@ -514,12 +519,12 @@ public class Scanner {
             sigCar();
                 if (iCar < chars.length && chars[iCar] == '-') {
                     lexema.append('-');
-                    agregarToken(TokenType.DEC);
                     sigCar();
+                    agregarToken(TokenType.DEC);
                 } else if (iCar < chars.length && chars[iCar] == '=') {
                     lexema.append('=');
-                    agregarToken(TokenType.MINUS_ASSIGN);
                     sigCar();
+                    agregarToken(TokenType.MINUS_ASSIGN);
                 } else agregarToken(TokenType.MINUS);
 
             return true;
@@ -531,12 +536,12 @@ public class Scanner {
 
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
-                agregarToken(TokenType.MUL_ASSIGN);
                 sigCar();
+                agregarToken(TokenType.MUL_ASSIGN);
             } else if (iCar < chars.length && chars[iCar] == '/') {
                 lexema.append('/');
-                agregarToken(TokenType.RBLOCK_COMMENT);
                 sigCar();
+                agregarToken(TokenType.RBLOCK_COMMENT);
             } else agregarToken(TokenType.ASTERISK);
             return true;
         }
@@ -546,23 +551,23 @@ public class Scanner {
             sigCar();
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
-                agregarToken(TokenType.MOD_ASSIGN); // %=
                 sigCar();
+                agregarToken(TokenType.MOD_ASSIGN); // %=
             } else agregarToken(TokenType.MOD); // %
             return true;
         }
 
         if (carAct == '#') {
             lexema.append(carAct);
-            agregarToken( TokenType.HASH );
             sigCar();
+            agregarToken( TokenType.HASH );
             return true;
         }
 
         if (carAct == '&') {
             lexema.append(carAct);
-            agregarToken( TokenType.AMPERSAND );
             sigCar();
+            agregarToken( TokenType.AND );
             return true;
         }
 

@@ -7,7 +7,6 @@ import java.util.LinkedHashMap;
 public class TablaSimbolos {
     private LinkedHashMap<String, Simbol> simbolos; // Mantiene el orden de inserción
     private TablaSimbolos tablaPadre; // Para manejar ámbitos anidados
-    private int scopeLevel = 0; // Nivel de anidamiento
 
     public TablaSimbolos() {
         simbolos = new LinkedHashMap<>();;
@@ -47,13 +46,16 @@ public class TablaSimbolos {
             tablaPadre = tablaPadre.getTablaPadre();
         }
     }
-    
-    public int getScopeLevel() {
-        return scopeLevel;
-    }
 
-    public void setScopeLevel(int scopeLevel) {
-        this.scopeLevel = scopeLevel;
+    public boolean yaDeclarado(String lexema) {
+        Simbol simbolo = simbolos.get(lexema);
+        if (simbolo != null) {
+            return true; // Encontrado en el ámbito actual
+        } else if (tablaPadre != null) {
+            return tablaPadre.yaDeclarado(lexema); // Buscar en el ámbito padre
+        } else {
+            return false; // No encontrado en ningún ámbito
+        }
     }
 
 }

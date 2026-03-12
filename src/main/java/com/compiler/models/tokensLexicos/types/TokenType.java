@@ -26,11 +26,14 @@ public enum TokenType {
 
     LAND(10),
     LOR(11),
+
+    UNARY_ASTERISK(1), UNARY_MINUS(1), UNARY_PLUS(1), UNARY_AMPERSAND(1),
+
     // PARÉNTESIS
     LPAREN, RPAREN,
     
     // OTROS
-    COMMA, NOT, INC, DEC, AMPERSAND, ARROW,
+    COMMA, NOT, INC, DEC, ARROW,
     
     LIB_ID,
 

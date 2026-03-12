@@ -21,4 +21,7 @@ public class TokenValor extends Token {
         return dataType;
     }
 
+    public String toString() {
+        return String.format( super.toString() + "[tipo: %s formato: %s]", dataType, formatType );
+    }
 }

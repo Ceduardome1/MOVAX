@@ -1,20 +1,17 @@
 package com.compiler.engine.models;
-import com.compiler.models.tokensLexicos.Token;
-import com.compiler.models.tokensLexicos.types.TokenType;
-import com.compiler.engine.models.exceptions.ExpressionException;
-import com.compiler.engine.models.exceptions.ParserException;
-
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.Stack;
+
+import com.compiler.models.tokensLexicos.Token;
+import com.compiler.models.tokensLexicos.types.TokenType;
 
 
 public class Parser {
 
     private List<Token> tokens = new LinkedList<>();
     private boolean ParserError = false;
-    private int lineaActual = 1;
     private TokenType Tok;
     private static int iterator = 0;
     private NodoParseTree arbolSintactico;
@@ -32,7 +29,7 @@ public class Parser {
     private NodoParseTree PROGRAMA() {
 
         // Crear nodo raíz del árbol
-        NodoParseTree nodoPadre = new NodoParseTree("PROGRAMA");
+        NodoParseTree nodoPadre = new NodoParseTree(ProductionType.PROGRAMA);
         
         this.arbolSintactico = nodoPadre;
 
@@ -48,7 +45,7 @@ public class Parser {
 
     private NodoParseTree FUNCION()  {
 
-        NodoParseTree funcionNodo = new NodoParseTree("FUNCION");
+        NodoParseTree funcionNodo = new NodoParseTree(ProductionType.FUNCION);
 
         funcionNodo.agregarHijo(eat(this.Tok));
         funcionNodo.agregarHijo(eat(TokenType.IDENTIFIER)); // Puede ser 'main'
@@ -70,7 +67,7 @@ public class Parser {
     private NodoParseTree BLOQUE() {
 
         if (Tok == TokenType.LBRACE) {
-            NodoParseTree bloqueNodo = new NodoParseTree("BLOQUE");
+            NodoParseTree bloqueNodo = new NodoParseTree(ProductionType.BLOQUE);
 
             bloqueNodo.agregarHijo(eat(TokenType.LBRACE));
             bloqueNodo.agregarHijo(LISTA_INSTRUCCIONES());
@@ -79,7 +76,7 @@ public class Parser {
             return bloqueNodo;
 
         } else {
-            NodoParseTree bloqueNodo = new NodoParseTree("BLOQUE_IMPLICITO");
+            NodoParseTree bloqueNodo = new NodoParseTree(ProductionType.BLOQUE);
 
             bloqueNodo.agregarHijo(INSTRUCCION());
         
@@ -91,11 +88,11 @@ public class Parser {
 
     private NodoParseTree INSTRUCCION() {
 
-        NodoParseTree nodo = new NodoParseTree("INSTRUCCION");
+        NodoParseTree nodo = new NodoParseTree(ProductionType.INSTRUCCION);
 
         // Caso <->
         if (Tok == TokenType.RBRACE || Tok == TokenType.EOF)
-            return new NodoParseTree("<->");
+            return null;
 
         if (esTipo(Tok)) {
             nodo.agregarHijo(DECLARACION());
@@ -122,7 +119,6 @@ public class Parser {
             nodo.agregarHijo(eat(TokenType.SEMICOLON));
         }
         else {
-            System.err.println("Token inesperado en INSTRUCCION: " + this.Tok);
             this.ParserError = true;
             System.exit(0);
             return null;
@@ -133,7 +129,7 @@ public class Parser {
 
     private NodoParseTree LISTA_INSTRUCCIONES() {
 
-        NodoParseTree lista = new NodoParseTree("LISTA_INSTRUCCIONES");
+        NodoParseTree lista = new NodoParseTree(ProductionType.LISTA_INSTRUCCION);
 
         while (Tok != TokenType.RBRACE && Tok != TokenType.EOF) {
             NodoParseTree stmt = INSTRUCCION();
@@ -145,7 +141,7 @@ public class Parser {
     }
 
     private NodoParseTree RETURN() {
-        NodoParseTree returnNodo = new NodoParseTree("RETURN");
+        NodoParseTree returnNodo = new NodoParseTree(ProductionType.RETURN);
 
         returnNodo.agregarHijo(eat(TokenType.RETURN));
         if (Tok == TokenType.SEMICOLON) 
@@ -157,7 +153,7 @@ public class Parser {
 
     private NodoParseTree IF() {
 
-        NodoParseTree ifNodo = new NodoParseTree("IF");
+        NodoParseTree ifNodo = new NodoParseTree(ProductionType.IF);
 
         ifNodo.agregarHijo(eat(TokenType.IF));
         
@@ -181,7 +177,7 @@ public class Parser {
     }
     private NodoParseTree FOR() {
         
-        NodoParseTree forNodo = new NodoParseTree("FOR");
+        NodoParseTree forNodo = new NodoParseTree(ProductionType.FOR);
 
         forNodo.agregarHijo(eat(TokenType.FOR));
         forNodo.agregarHijo(eat(TokenType.LPAREN));
@@ -193,7 +189,7 @@ public class Parser {
         } else if (Tok != TokenType.SEMICOLON) {
             forNodo.agregarHijo(ASIGNACION());
         } else {
-            forNodo.agregarHijo(new NodoParseTree("<->"));
+            forNodo.agregarHijo(null);
         }
 
         forNodo.agregarHijo(eat(TokenType.SEMICOLON));
@@ -202,7 +198,7 @@ public class Parser {
         
         forNodo.agregarHijo(eat(TokenType.SEMICOLON));
         
-        NodoParseTree incremento = new NodoParseTree("INCREMENTO");
+        NodoParseTree incremento = new NodoParseTree(ProductionType.FOR_INCREMENTO);
         
         if (this.Tok == TokenType.IDENTIFIER) {
             if (esElementoArray(this.Tok)) {
@@ -229,7 +225,7 @@ public class Parser {
             
     private NodoParseTree ASIGNACION() {
         
-        NodoParseTree asigNodo = new NodoParseTree("ASIGNACION");
+        NodoParseTree asigNodo = new NodoParseTree(ProductionType.ASIGNACION);
 
         // asignación a arreglo
         if (esElementoArray(this.Tok))  // Asignación a arreglo arreglo[a] = CALCULO();
@@ -250,7 +246,7 @@ public class Parser {
 
     private NodoParseTree DECLARACION() {
 
-        NodoParseTree decl = new NodoParseTree("DECLARACION");
+        NodoParseTree decl = new NodoParseTree(ProductionType.DECLARACION);
 
         decl.agregarHijo(eat(this.Tok));
 
@@ -278,7 +274,7 @@ public class Parser {
 
         else if (this.Tok == TokenType.ASSIGN) {
 
-            NodoParseTree init = new NodoParseTree("INIT");
+            NodoParseTree init = new NodoParseTree(ProductionType.INIT);
             init.agregarHijo(eat(TokenType.ASSIGN));
             init.agregarHijo(CALCULO(TokenType.SEMICOLON));
 
@@ -289,7 +285,7 @@ public class Parser {
     }
     private NodoParseTree INIT_ARRAY()  {
 
-        NodoParseTree initNode = new NodoParseTree("INIT_ARRAY");
+        NodoParseTree initNode = new NodoParseTree(ProductionType.INIT_ARRAY);
 
         initNode.agregarHijo(eat(TokenType.LBRACE));
 
@@ -310,7 +306,7 @@ public class Parser {
     private NodoParseTree CALCULO(TokenType... limites) {
 
         Set<TokenType> limitesSet = Set.of(limites);        
-        NodoParseTree nodoCalculo = new NodoParseTree("CALCULO");
+        NodoParseTree nodoCalculo = new NodoParseTree(ProductionType.CALCULO);
         Stack<NodoParseTree> operandos = new Stack<>();
         Stack<NodoParseTree> operadores = new Stack<>();
         int nivelParentesis = 0;
@@ -320,35 +316,35 @@ public class Parser {
         !(limitesSet.contains(this.Tok) && nivelParentesis == 0)) {
             
             // Procesar operadores unarios de punteros (prefijos)
-            if (this.Tok == TokenType.ASTERISK && esInicioDeExpresion(operandos, operadores)) {
+            if (this.Tok == TokenType.ASTERISK && esInicioDeExpresion()) {
                 NodoParseTree operadorUnario = eat(this.Tok);
-                operadorUnario.setNombre("UNARY_" + operadorUnario.getToken().getTokenType().name());
+                operadorUnario.getToken().setTokenType(TokenType.UNARY_ASTERISK);
                 operadores.push(operadorUnario);
                 continue;
                 // Si no es unario, se procesa como operador binario (multiplicación)
             }
 
-            if (this.Tok == TokenType.MINUS && esInicioDeExpresion(operandos, operadores)) {
+            if (this.Tok == TokenType.MINUS && esInicioDeExpresion()) {
                 NodoParseTree operadorUnario = eat(TokenType.MINUS);
-                operadorUnario.setNombre("UNARY_MINUS");
+                operadorUnario.getToken().setTokenType(TokenType.UNARY_MINUS);
                 operadores.push(operadorUnario);
                 continue;
             }
 
-            if (this.Tok == TokenType.PLUS && esInicioDeExpresion(operandos, operadores)) {
+            if (this.Tok == TokenType.PLUS && esInicioDeExpresion()) {
                 NodoParseTree operadorUnario = eat(TokenType.PLUS);
-                operadorUnario.setNombre("UNARY_PLUS");
+                operadorUnario.getToken().setTokenType(TokenType.UNARY_PLUS);
+                operadores.push(operadorUnario);
+                continue;
+            }
+           
+            if (this.Tok == TokenType.AND && esInicioDeExpresion()) {
+                NodoParseTree operadorUnario = eat(TokenType.UNARY_AMPERSAND);
+                operadorUnario.getToken().setTokenType(TokenType.UNARY_AMPERSAND);
                 operadores.push(operadorUnario);
                 continue;
             }
 
-
-            if (this.Tok == TokenType.AMPERSAND) {
-                NodoParseTree operadorUnario = eat(TokenType.AMPERSAND);
-                operadores.push(operadorUnario);
-                continue;
-            }
-            
             // Procesar operador flecha (->)
             if (this.Tok == TokenType.ARROW) {
                 while (!operadores.isEmpty() && 
@@ -478,7 +474,7 @@ public class Parser {
         return nodoCalculo;
     }
 
-    private boolean esInicioDeExpresion(Stack<NodoParseTree> operandos, Stack<NodoParseTree> operadores) {
+    private boolean esInicioDeExpresion() {
         if (iterator == 0) return true;
 
         TokenType prev = tokens.get(iterator - 1).getTokenType();
@@ -491,11 +487,14 @@ public class Parser {
     
     // Método auxiliar para verificar si un nodo es operador unario
     private boolean esOperadorUnario(NodoParseTree nodo) {
-        String tipo = nodo.getToken().getTokenType().name();
-        return tipo.equals("UNARY_ASTERISK") || 
-        tipo.equals("UNARY_MINUS") || 
-        tipo.equals("AMPERSAND") ||
-        tipo.equals("UNARY_PLUS");
+
+        TokenType tipo = nodo.getToken().getTokenType();
+
+        return tipo == TokenType.UNARY_ASTERISK || 
+               tipo == TokenType.UNARY_MINUS || 
+               tipo == TokenType.UNARY_AMPERSAND || 
+               tipo == TokenType.UNARY_PLUS;
+    
     }
 
     // Método auxiliar para obtener precedencia de un nodo
@@ -561,14 +560,14 @@ public class Parser {
 
     // llamada a funciones
     private NodoParseTree CALL() {  
-        NodoParseTree nodoLlamada = new NodoParseTree("LLAMADA");
+        NodoParseTree nodoLlamada = new NodoParseTree(ProductionType.LLAMADA);
         
         nodoLlamada.agregarHijo(eat(TokenType.IDENTIFIER));
         nodoLlamada.agregarHijo(eat(TokenType.LPAREN));
         
         // Procesar argumentos usando CALCULO
         if (this.Tok != TokenType.RPAREN) {
-            NodoParseTree argumentos = new NodoParseTree("ARGUMENTOS");
+            NodoParseTree argumentos = new NodoParseTree(ProductionType.ARGUMENTO);
             
             // Primer argumento
             argumentos.agregarHijo(CALCULO(TokenType.COMMA, TokenType.RPAREN));
@@ -588,7 +587,7 @@ public class Parser {
     }
 
     private NodoParseTree ARRAY_ACCESS() {
-        NodoParseTree nodoAccessoArray = new NodoParseTree("ARRAY_ACCESS");
+        NodoParseTree nodoAccessoArray = new NodoParseTree(ProductionType.ARRAY_ACCESS);
 
         nodoAccessoArray.agregarHijo(eat(TokenType.IDENTIFIER));
         nodoAccessoArray.agregarHijo(eat(TokenType.LBRACKET));
@@ -605,11 +604,11 @@ public class Parser {
             return null;
 
         // Creamos un nodo contenedor para los imports
-        NodoParseTree listaImports = new NodoParseTree("IMPORTS");
+        NodoParseTree listaImports = new NodoParseTree(ProductionType.IMPORTS);
 
         // Mientras el token actual sea #, seguimos extrayendo imports
         while (this.Tok == TokenType.HASH && !this.ParserError) {
-            NodoParseTree nodoHijo = new NodoParseTree("IMPORT");
+            NodoParseTree nodoHijo = new NodoParseTree(ProductionType.IMPORT);
             
             nodoHijo.agregarHijo(eat(TokenType.HASH));
             nodoHijo.agregarHijo(eat(TokenType.INCLUDE));
@@ -632,13 +631,13 @@ public class Parser {
     
     private NodoParseTree PARAMS() {
 
-        NodoParseTree params = new NodoParseTree("PARAMS");
+        NodoParseTree params = new NodoParseTree(ProductionType.PARAMS);
 
         if (!esTipo(this.Tok))
             return params;  
 
         do {
-            NodoParseTree param = new NodoParseTree("PARAM");
+            NodoParseTree param = new NodoParseTree(ProductionType.PARAM);
 
             param.agregarHijo(eat(this.Tok));
             param.agregarHijo(eat(TokenType.IDENTIFIER));
@@ -725,12 +724,12 @@ public class Parser {
             NodoParseTree nodo = new NodoParseTree(tokenActual);
 
             
-            System.out.println("✓ Token consumido: " + this.Tok + " (lexema: '" + lexema + "') en línea " + lineaActual);
+            System.out.println(" Token consumido: " + this.Tok + " (lexema: '" + lexema + "') en línea " + 0);
             Avanzar();
             return nodo;
         } else {
             this.ParserError = true;
-            System.err.println("Parser: Error sintáctico en línea " + lineaActual + 
+            System.err.println("Parser: Error sintáctico en línea " + 0 +
                             ". Se esperaba " + tok.name() + " pero se encontró " + this.Tok.name());            
             return null;
         }
