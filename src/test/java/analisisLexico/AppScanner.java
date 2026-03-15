@@ -14,7 +14,7 @@ public class AppScanner {
 
     public static void main(String[] args) {
         String code = """
-                            
+            /**/
             void bubbleSort(int nums[], int length);
             void quickSort(int nums[], int inicio, int fin);
 

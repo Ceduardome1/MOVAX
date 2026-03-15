@@ -1,17 +1,13 @@
 //Nodo del automata de la expresion regular correspondiente.
 package com.compiler.models;
-
 import com.core.dsa.ListaDoble;
-
-import java.util.HashSet;
 
 public class Estado< Id extends Comparable, Valor >
         implements Comparable< Estado > {
 
     private final Id id;
-    private final HashSet<Valor> aristas;
     private final ListaDoble<Arista> recorrido;
-    private final boolean aceptacion;
+    private boolean aceptacion;
 
     public Estado(Id id) {
         this(id, false);
@@ -20,7 +16,6 @@ public class Estado< Id extends Comparable, Valor >
     public Estado(Id id, boolean aceptacion) {
         this.id = id;
         this.recorrido = new ListaDoble<>();
-        aristas = new HashSet<>();
         this.aceptacion = aceptacion;
     }
 
@@ -29,9 +24,8 @@ public class Estado< Id extends Comparable, Valor >
     }
 
     //CREACION
-    public void agregarArista(Estado estadoDestino, Valor valor) {
-            if( aristas.add( valor ) ) //BUSCA EL HASH de la combinacion VALOR + ID
-                recorrido.MeterFin( new Arista(estadoDestino, valor) );
+    public void agregarArista( Arista arista ) {
+        recorrido.MeterFin( arista );
     }
 
     //RECORRIDO
@@ -51,15 +45,18 @@ public class Estado< Id extends Comparable, Valor >
         return o.id.compareTo(id);
     }
 
+    public void setAceptacion(boolean aceptacion) {
+        this.aceptacion = aceptacion;
+    }
+
     //ARISTA:
     public class Arista {
 
         private final ListaDoble< Valor > valores;
-        private final Estado estadoDestino;
+        private Estado estadoDestino;
 
-        public Arista( Estado estadoDestino, Valor valor ) {
+        public Arista( Estado estadoDestino ) {
             this.valores = new ListaDoble< Valor >();
-            valores.MeterFin( valor );
             this.estadoDestino = estadoDestino;
         }
 
@@ -67,8 +64,12 @@ public class Estado< Id extends Comparable, Valor >
             return estadoDestino;
         }
 
-        public ListaDoble<Valor> getValores() {
-            return valores;
+        public void setDestino(Estado estadoDestino) {
+            this.estadoDestino = estadoDestino;
+        }
+
+        public void agregarValor( Valor valor ) {
+            valores.MeterFin( valor );
         }
 
         public Valor avanzarRecorrido() {

@@ -8,6 +8,7 @@ import com.compiler.models.tokensLexicos.Token;
 import com.compiler.models.tokensLexicos.TokenError;
 import com.compiler.models.tokensLexicos.TokenValor;
 import com.compiler.models.tokensLexicos.types.DataType;
+import com.compiler.models.tokensLexicos.types.EstadoType;
 import com.compiler.models.tokensLexicos.types.FormatType;
 import com.compiler.models.tokensLexicos.Simbol;
 import com.compiler.models.tokensLexicos.types.TokenType;
@@ -56,10 +57,11 @@ public class Scanner {
 
     private final AutomataService automata;
     private final ProgramService programa;
-    private StringBuilder lexema, scanned;
+    private EstadoType estadoAct;
+    private StringBuilder lexema;
     private char carAct;
     private char[] chars;
-    private int iCar, lineaActual, columnaActual;
+    private int iCar, lineaIn, columnaIn, lineaActual, columnaActual;
 
     public Scanner( ProgramService programa ) {
         this.programa = programa;
@@ -76,14 +78,14 @@ public class Scanner {
             carAct = chars[iCar];
 
             if ( esCaracterFormato() || esPalabra() || esNumero()
-                    || esOperador() || esComentario()
-                    || esPuntuacion() || esCadena() )
+                    || esOperador() || esPuntuacion()
+                    || esCadena() || esComentario() )
                 continue;
 
             if (iCar == chars.length)
                 agregarToken( TokenType.EOF );
             else
-                agregarError(new Token( lineaActual, columnaActual, TokenType.UNKNOWN, String.valueOf(carAct)), "Token Desconocido");
+                agregarError(new Token( lineaIn, columnaIn, TokenType.UNKNOWN, String.valueOf(carAct)), "Token Desconocido");
             break;
         }
 
@@ -93,36 +95,41 @@ public class Scanner {
     //RUTINAS:
     private void inicializar(String codigoFuente) {
         iCar = 0;
-        lineaActual = columnaActual = 1;
+        lineaIn = columnaIn = lineaActual = columnaActual = 1;
         lexema = new StringBuilder();
-        scanned = new StringBuilder();
         chars = codigoFuente.toCharArray();
         programa.reset();
         programa.setException(
-                new CompilException(CompilExceptionType.LEXICO)
+                new CompilException( CompilExceptionType.LEXICO )
         );
     }
 
     private void sigCar() {
         iCar++;
         columnaActual++;
-        //automata.sigArista( carAct );
+        automata.sigValor( carAct );
     }
 
     private void agregarToken(TokenType tipo) {
-        agregarToken(new Token( lineaActual, columnaActual, tipo, lexema.toString() ));
+        agregarToken(new Token( lineaIn, columnaIn, tipo, lexema.toString() ));
     }
 
     private void agregarToken(Token token) {
         programa.sigToken(token);
-        //automata.sigToken( token );
+        automata.sigToken( token );
         lexema.setLength(0);
+        sicronizarContador();
+    }
+
+    private void sicronizarContador() {
+        lineaIn = lineaActual;
+        columnaIn = columnaActual;
     }
 
     private void agregarError( String msg, TokenType tokenType ) {
         agregarError(
                 new Token(
-                        lineaActual, columnaActual, tokenType, lexema.toString()
+                        lineaIn, columnaIn, tokenType, lexema.toString()
                 ), msg
         );
     }
@@ -134,13 +141,13 @@ public class Scanner {
 
     private void agregarSimbolo(TokenType tipo, DataType dataType) {
         agregarToken( new Simbol(
-                new Token( lineaActual, columnaActual, tipo, lexema.toString()), dataType)
+                new Token( lineaIn, columnaIn, tipo, lexema.toString()), dataType)
         );
     }
 
     private void agregarValor(TokenType tipo, DataType dataType, FormatType formatType) {
         agregarToken( new TokenValor(
-                        new Token( lineaActual, columnaActual, tipo, lexema.toString())
+                        new Token( lineaIn, columnaIn, tipo, lexema.toString())
                         , dataType, formatType
                 )
         );
@@ -161,7 +168,7 @@ public class Scanner {
             case '\\':
                 return '\\';
             default:
-                agregarError( new Token( lineaActual, columnaActual, TokenType.UNKNOWN, "\\" + c), "Escape inválido: \\" + c );
+                agregarError( new Token( lineaIn, columnaIn, TokenType.UNKNOWN, "\\" + c), "Escape inválido: \\" + c );
                 return c; // recuperación
         }
     }
@@ -172,34 +179,40 @@ public class Scanner {
 
     //REGEX:
     private boolean esCadena() {
-        if (carAct != '"') return false;
-        int lineaIn = lineaActual, colIn = columnaActual;
+            if (carAct != '"') return false;
+        automata.setEstadoTypeAct(EstadoType.PUNTUACION);
         sigCar(); // saltar "
+        sicronizarContador();
         carAct = chars[iCar];
 
-                while ( iCar < chars.length && carAct != '"' ) {
+                if( iCar < chars.length && carAct != '"') {
+                    automata.sigEstado();
+                        do {
+                            automata.setEstadoTypeAct(EstadoType.CADENA);
+                            if (carAct == '\\') {
 
-                        if (carAct == '\\') {
-
-                                if ( !hayMas() ) {
+                                if (!hayMas()) {
                                     agregarError("Escape incompleto", TokenType.STRING);
                                     break;
                                 }
 
-                            char escapado = traducirEscape(chars[iCar + 1]);
-                            lexema.append(escapado);
+                                char escapado = traducirEscape(chars[iCar + 1]);
+                                lexema.append(escapado);
+                                sigCar();
+
+                            } else lexema.append(carAct);
+
                             sigCar();
-
-                        } else lexema.append(carAct);
-
-                    sigCar();
-                    carAct = chars[iCar];
+                            carAct = chars[iCar];
+                        } while ( iCar < chars.length && carAct != '"' );
                 }
 
-            Token token = new Token( lineaIn, colIn, TokenType.STRING, lexema.toString() );
+            Token token = new Token( lineaIn, columnaIn, TokenType.STRING, lexema.toString() );
                 if (iCar < chars.length && carAct == '"') {
-                    agregarToken( token );
+                    automata.setEstadoTypeAct(EstadoType.PUNTUACION);
                     sigCar(); // cerrar "
+                    automata.sigToken( token );
+                    agregarToken( token );
                 } else
                     agregarError(token, "Cadena no cerrada");
 
@@ -209,34 +222,39 @@ public class Scanner {
     private boolean esPuntuacion() {
 
         if (carAct == '(') {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append(carAct);
-            sigCar();
             agregarToken( TokenType.LPAREN );
+            sigCar();
             return true;
         }
 
         if (carAct == ')') {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append(carAct);
-            sigCar();
             agregarToken( TokenType.RPAREN);
+            sigCar();
             return true;
         }
 
         if (carAct == '{') {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append(carAct);
-            sigCar();
             agregarToken( TokenType.LBRACE );
+            sigCar();
             return true;
         }
 
         if (carAct == '}') {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append(carAct);
-            sigCar();
             agregarToken( TokenType.RBRACE );
+            sigCar();
             return true;
         }
 
         if (carAct == '[') {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append(carAct);
             sigCar();
             agregarToken( TokenType.LBRACKET );
@@ -244,18 +262,21 @@ public class Scanner {
         }
 
         if (carAct == ']') {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append(carAct);
             sigCar();
             agregarToken( TokenType.RBRACKET );
             return true;
         }
         if (carAct == ';') {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append(carAct);
             sigCar();
             agregarToken( TokenType.SEMICOLON );
             return true;
         }
         if (carAct == ',') {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append(carAct);
             sigCar();
             agregarToken( TokenType.COMMA );
@@ -265,23 +286,23 @@ public class Scanner {
         return false;
     }
 
-    private boolean esComentario() {
+    private boolean esComentario() throws CompilException {
         if (carAct == '/') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_ARITMETICO);
             lexema.append(carAct);
             sigCar();
+            automata.sigEstado();
 
             if (iCar < chars.length && chars[iCar] == '=') {
+                automata.setEstadoTypeAct(EstadoType.OPERADOR_ARITMETICO);
                 lexema.append('=');
                 sigCar();
                 agregarToken(TokenType.DIV_ASSIGN); // /=
             } else if (iCar < chars.length && chars[iCar] == '/') {
-                lexema.append('/');
-                sigCar();
-                agregarToken(TokenType.LINE_COMMENT); // //
+                comentarioSimple();
             } else if (iCar < chars.length && chars[iCar] == '*') {
-                lexema.append('*');
-                sigCar();
-                agregarToken(TokenType.LBLOCK_COMMENT); // /*
+                if( !comentarioBlock() )
+                    programa.lanzarErrores();
             } else
                 agregarToken(TokenType.DIV); // /
 
@@ -291,12 +312,59 @@ public class Scanner {
         return false;
     }
 
+    private void comentarioSimple(){
+        automata.setEstadoTypeAct(EstadoType.PUNTUACION);
+        lexema.append('/');
+        sigCar();
+        agregarToken(TokenType.LINE_COMMENT); // //
+            if (iCar < chars.length)
+                    while ( carAct != '\n' ) {
+                        iCar++;
+                            if (iCar < chars.length)
+                                carAct = chars[iCar];
+                            else return;
+                    }
+    }
+
+    private boolean comentarioBlock() {
+            iCar++;
+            lexema.append('*');
+            Token token = new Token( lineaIn, columnaIn, TokenType.LBLOCK_COMMENT, lexema.toString() );
+
+                while( iCar < chars.length ) {
+
+                        if( chars[iCar] == '*')
+                            if ( hayMas()
+                                && chars[iCar+1] == '/' )
+                            break;
+
+                        iCar+=2;
+                }
+
+                if (iCar > chars.length ){
+                    agregarError( token, "COMENTARIO SIN CERRAR!!!" );
+                    return false;
+                } else agregarToken( token );
+
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
+            lexema.append('*');
+            sigCar();
+            lexema.append('/');
+            sigCar();
+            automata.sigEstado();
+            agregarToken(TokenType.RBLOCK_COMMENT);
+            sicronizarContador();
+            return true;
+    }
+
     private boolean esCaracterFormato() {
         if (Character.isWhitespace(carAct)) {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
                 if (carAct == '\n' || carAct == '\r')
                     sigLinea();
                 else if( carAct == '\t' ) columnaActual += 4;
-            sigCar();
+            iCar++;columnaActual++;
+            sicronizarContador();
             return true;
         }
         return false;
@@ -305,12 +373,15 @@ public class Scanner {
     private void sigLinea() {
         lineaActual++;
         columnaActual=1;
+        sicronizarContador();
     }
 
     private boolean esPalabra() {
 
         if (!(Character.isLetter(carAct) || carAct == '_'))
             return false;
+
+        automata.setEstadoTypeAct(EstadoType.CADENA);
 
         while (iCar < chars.length && (Character.isLetter(chars[iCar]) || Character.isDigit(chars[iCar]) || chars[iCar] == '_')) {
             lexema.append(chars[iCar]);
@@ -348,7 +419,7 @@ public class Scanner {
     private boolean esNumero() {
 //numeros binarios y hexadecimales
         if (chars[iCar] == '0' && hayMas()) {
-
+        automata.setEstadoTypeAct(EstadoType.DIGITO);
             if (chars[iCar + 1] == 'b' || chars[iCar + 1] == 'B') {
                 lexema.append('0');
                 lexema.append(chars[iCar + 1]);
@@ -367,6 +438,7 @@ public class Scanner {
             }
 
             if (chars[iCar + 1] == 'x' || chars[iCar + 1] == 'X') {
+                automata.setEstadoTypeAct(EstadoType.DIGITO);
                 lexema.append('0');
                 lexema.append(chars[iCar + 1]);
                 sigCar();sigCar();
@@ -389,7 +461,7 @@ public class Scanner {
 
         //numeros octales
         if (chars[iCar] == '0' && hayMas() && chars[iCar + 1] >= '0' && chars[iCar + 1] <= '7') {
-
+        automata.setEstadoTypeAct(EstadoType.DIGITO);
             lexema.append('0');
             sigCar();
 
@@ -405,6 +477,7 @@ public class Scanner {
 
 //numeros decimales
         if (Character.isDigit(carAct) || (carAct == '.' && hayMas() && Character.isDigit(chars[iCar + 1]))) {
+            automata.setEstadoTypeAct(EstadoType.DIGITO);
             boolean esExp = false;
             boolean esFloat = false;
 
@@ -426,9 +499,8 @@ public class Scanner {
                         sigCar();
                         lexema.append(chars[iCar]);
                     }
-                } else {
-                    break;
-                }
+                } else  break;
+
                 sigCar();
             }
 
@@ -438,9 +510,9 @@ public class Scanner {
                 agregarError("ERROR: Número inválido (" + numero + ")\n", TokenType.NUMBER);
             } else {
                 if (esFloat)
-                    agregarValor(TokenType.NUMBER, DataType.REAL, FormatType.DECIMAL);
+                    agregarValor( TokenType.NUMBER, DataType.REAL, FormatType.DECIMAL );
                 else
-                    agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.DECIMAL);
+                    agregarValor( TokenType.NUMBER, DataType.ENTERO, FormatType.DECIMAL );
             }
 
             return true;
@@ -451,26 +523,30 @@ public class Scanner {
 
     private boolean esOperador() {
         if (carAct == '=') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_ARITMETICO);
             lexema.append(carAct);
             sigCar();
 
             if (iCar < chars.length && chars[iCar] == '=') {
+                automata.setEstadoTypeAct(EstadoType.OPERADOR_LOGICO);
                 lexema.append('=');
                 sigCar();
+                automata.sigEstado();
                 agregarToken(TokenType.EQ);
             } else agregarToken(TokenType.ASSIGN);
 
-            scanned.append(lexema.toString()).append("\n");
             return true;
         }
 
         if (carAct == '!') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_LOGICO);
             lexema.append(carAct);
             sigCar();
 
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
                 sigCar();
+                automata.sigEstado();
                 agregarToken(TokenType.NE);
             } else agregarToken(TokenType.NOT);
 
@@ -478,52 +554,62 @@ public class Scanner {
         }
 
         if (carAct == '<') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_RELACIONAL);
             lexema.append(carAct);
             sigCar();
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
                 sigCar();
+                automata.sigEstado();
                 agregarToken(TokenType.LE);
             } else agregarToken(TokenType.LT);
             return true;
         }
 
         if (carAct == '>') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_RELACIONAL);
             lexema.append(carAct);
             sigCar();
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
                 sigCar();
+                automata.sigEstado();
                 agregarToken(TokenType.GE);
             } else agregarToken(TokenType.GT);
             return true;
         }
 
         if (carAct == '+') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_ARITMETICO);
             lexema.append(carAct);
             sigCar();
                 if (iCar < chars.length && chars[iCar] == '+') {
                     lexema.append('+');
                     sigCar();
+                    automata.sigEstado();
                     agregarToken(TokenType.INC);   // ++
                 } else if (iCar < chars.length && chars[iCar] == '=') {
                     lexema.append('=');
                     sigCar();
+                    automata.sigEstado();
                     agregarToken(TokenType.PLUS_ASSIGN); // +=
                 } else agregarToken(TokenType.PLUS); // +
             return true;
         }
 
         if (carAct == '-') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_ARITMETICO);
             lexema.append(carAct);
             sigCar();
                 if (iCar < chars.length && chars[iCar] == '-') {
                     lexema.append('-');
                     sigCar();
+                    automata.sigEstado();
                     agregarToken(TokenType.DEC);
                 } else if (iCar < chars.length && chars[iCar] == '=') {
                     lexema.append('=');
                     sigCar();
+                    automata.sigEstado();
                     agregarToken(TokenType.MINUS_ASSIGN);
                 } else agregarToken(TokenType.MINUS);
 
@@ -531,33 +617,35 @@ public class Scanner {
         }
 
         if (carAct == '*') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_ARITMETICO);
             lexema.append(carAct);
             sigCar();
 
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
                 sigCar();
+                automata.sigEstado();
                 agregarToken(TokenType.MUL_ASSIGN);
-            } else if (iCar < chars.length && chars[iCar] == '/') {
-                lexema.append('/');
-                sigCar();
-                agregarToken(TokenType.RBLOCK_COMMENT);
             } else agregarToken(TokenType.ASTERISK);
+
             return true;
         }
 
         if (carAct == '%') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_ARITMETICO);
             lexema.append(carAct);
             sigCar();
             if (iCar < chars.length && chars[iCar] == '=') {
                 lexema.append('=');
                 sigCar();
+                automata.sigEstado();
                 agregarToken(TokenType.MOD_ASSIGN); // %=
             } else agregarToken(TokenType.MOD); // %
             return true;
         }
 
         if (carAct == '#') {
+            automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append(carAct);
             sigCar();
             agregarToken( TokenType.HASH );
@@ -565,6 +653,7 @@ public class Scanner {
         }
 
         if (carAct == '&') {
+            automata.setEstadoTypeAct(EstadoType.OPERADOR_LOGICO);
             lexema.append(carAct);
             sigCar();
             agregarToken( TokenType.AND );
