@@ -1,5 +1,4 @@
 package com.compiler.engine.models;
-import java.util.List;
 import java.util.ListIterator;
 import java.util.Set;
 import java.util.Stack;
@@ -14,11 +13,9 @@ import com.compiler.models.tokensLexicos.types.TokenType;
 public class Parser {
 
     private ProgramService programa;
-    private List<Token> tokens;
     private TokenType tipoTokenAct;
-    private Token tokenPrev;
-    private Token tokenAct;
-    private ListIterator<Token> tokenIterator;
+    private Token tokenAct, tokenAnt;
+    private ListIterator< Token > tokenIterator;
     private NodoParseTree arbolSintactico;
 
     public Parser( ProgramService programa ) {
@@ -43,12 +40,10 @@ public class Parser {
 
     //UTILIDADES:
     private void inicializar() {
-        tokens = programa.getTokens();
-        tokenIterator = tokens.listIterator();
-        tokenPrev = null;
+        tokenIterator = programa.getTokens().listIterator();
+        tokenAnt = null;
         avanzar();
     }
-
 
     private NodoParseTree eat(TokenType tok) throws CompilError {
 
@@ -65,7 +60,7 @@ public class Parser {
         Token tokenActual = this.tokenAct;
 
         NodoParseTree nodo = new NodoParseTree(tokenActual);
-        System.out.println("Consumido token: " + tokenActual );
+//System.out.println("Consumido token: " + tokenActual );
         avanzar();
         return nodo;
 
@@ -83,14 +78,14 @@ public class Parser {
     private Token getTokenErrorContext() {
         if (this.tokenAct != null)
             return this.tokenAct;
-        if (this.tokenPrev != null)
-            return this.tokenPrev;
-        return new Token(-1, -1, TokenType.EOF, "<EOF>");
+        if (this.tokenAnt != null)
+            return this.tokenAnt;
+        return new Token(-1, -1, TokenType.UNKNOWN, "");
     }
 
     private void avanzar() {
         if (this.tokenIterator != null && this.tokenIterator.hasNext()) {
-            this.tokenPrev = this.tokenAct;
+            this.tokenAnt = this.tokenAct;
             this.tokenAct = this.tokenIterator.next();
             this.tipoTokenAct = this.tokenAct.getTokenType();
             return;
@@ -111,9 +106,9 @@ public class Parser {
     }
 
     private boolean esInicioDeExpresion() {
-        if (this.tokenPrev == null) return true;
+        if (this.tokenAnt == null) return true;
 
-        TokenType prev = this.tokenPrev.getTokenType();
+        TokenType prev = this.tokenAnt.getTokenType();
         return prev.esOperador()
             || prev == TokenType.LPAREN
             || prev == TokenType.COMMA
@@ -207,7 +202,7 @@ public class Parser {
     }
 
     private NodoParseTree FUNCION()  throws CompilError {
-System.out.println("Procesando función, token actual: " + tipoTokenAct);
+//System.out.println("Procesando función, token actual: " + tipoTokenAct);
 
         NodoParseTree funcionNodo = new NodoParseTree(ProductionType.FUNCION);
 

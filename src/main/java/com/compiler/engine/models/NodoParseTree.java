@@ -1,6 +1,7 @@
 package com.compiler.engine.models;
 
 import java.util.LinkedList;
+import java.util.List;
 
 import com.compiler.models.tokensLexicos.Token;
 
@@ -8,22 +9,20 @@ public class NodoParseTree {
 
     private ProductionType prodType;
     private Token token = null;
-    private LinkedList<NodoParseTree> hijos = new LinkedList<>();
+    private List<NodoParseTree> hijos;
 
-    public NodoParseTree(ProductionType prodType, Token token) {
+    public NodoParseTree( ProductionType prodType, Token token ) {
         this.prodType = prodType;
         this.token = token;
-        if (this.hijos == null) {
-            this.hijos = new LinkedList<>();
-        }
+        this.hijos = new LinkedList<>();
     }
 
     public NodoParseTree(Token token) {
-        this.token = token;
+        this( null, token);
     }
 
     public NodoParseTree(ProductionType pT) {
-        this.prodType = pT;
+        this( pT, null);
     }
 
     // Agregar un hijo al nodo
@@ -64,7 +63,7 @@ public class NodoParseTree {
     }
 
 
-    public LinkedList<NodoParseTree> getHijos() {
+    public List<NodoParseTree> getHijos() {
         return hijos;
     }
 

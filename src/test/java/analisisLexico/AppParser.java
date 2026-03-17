@@ -17,9 +17,13 @@ public class AppParser {
                 programService = AppScanner.scan();
                 tokens =  programService.getTokens();
     //System.out.println("Tokens:");
-    System.out.println(tokens.toString().replace(",","\n\n"));
+    //System.out.println(tokens.toString().replace(",","\n\n"));
+
                 Parser parser = new Parser( programService );
                 parser.parse();
+                String arbol = programService.getPrograma().getParseTree().imprimirArbol();
+                System.out.println(arbol);
+
             } catch ( CompilException cE) {
                 System.out.println("Errores:");
                 System.out.println( cE );
