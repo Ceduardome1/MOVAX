@@ -81,14 +81,11 @@ public class Scanner {
                     || esOperador() || esPuntuacion()
                     || esCadena() || esComentario() )
                 continue;
-
-            if (iCar == chars.length)
-                agregarToken( TokenType.EOF );
-            else
                 agregarError(new Token( lineaIn, columnaIn, TokenType.UNKNOWN, String.valueOf(carAct)), "Token Desconocido");
             break;
         }
 
+        agregarToken( TokenType.EOF );
         programa.lanzarErrores();
     }
 
@@ -121,6 +118,16 @@ public class Scanner {
         sicronizarContador();
     }
 
+    private void agregarTokenAutomata(TokenType tipo){
+        agregarTokenAutomata(
+                new Token( lineaIn, columnaIn, tipo, lexema.toString() )
+        );
+    }
+    private void agregarTokenAutomata(Token token) {
+        automata.sigToken( token );
+        lexema.setLength(0);
+        sicronizarContador();
+    }
     private void sicronizarContador() {
         lineaIn = lineaActual;
         columnaIn = columnaActual;
@@ -316,7 +323,7 @@ public class Scanner {
         automata.setEstadoTypeAct(EstadoType.PUNTUACION);
         lexema.append('/');
         sigCar();
-        agregarToken(TokenType.LINE_COMMENT); // //
+        agregarTokenAutomata(TokenType.LINE_COMMENT); // //
             if (iCar < chars.length)
                     while ( carAct != '\n' ) {
                         iCar++;
@@ -344,7 +351,7 @@ public class Scanner {
                 if (iCar > chars.length ){
                     agregarError( token, "COMENTARIO SIN CERRAR!!!" );
                     return false;
-                } else agregarToken( token );
+                } else agregarTokenAutomata( token );
 
             automata.setEstadoTypeAct(EstadoType.PUNTUACION);
             lexema.append('*');
@@ -352,8 +359,7 @@ public class Scanner {
             lexema.append('/');
             sigCar();
             automata.sigEstado();
-            agregarToken(TokenType.RBLOCK_COMMENT);
-            sicronizarContador();
+            agregarTokenAutomata(TokenType.RBLOCK_COMMENT);
             return true;
     }
 

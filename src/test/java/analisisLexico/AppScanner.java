@@ -12,8 +12,7 @@ import java.util.List;
 
 public class AppScanner {
 
-    public static void main(String[] args) {
-        String code = """
+    private static String code = """
             /**/
             void bubbleSort(int nums[], int length);
             void quickSort(int nums[], int inicio, int fin);
@@ -62,27 +61,23 @@ public class AppScanner {
             }
             """;
 
+    public static ProgramService scan() throws CompilException {
         ProgramService programService = new ProgramService();
         Scanner scanner = new Scanner( programService );
-        List<Token> tokens = programService.getTokens();
+        scanner.scan( code );
+        return programService;
+    }
+
+    public static void main(String[] args) {
+        List<Token> tokens=null;
             try{
-                scanner.scan(code);
+                tokens = scan().getTokens();
             } catch ( CompilException cE) {
                 System.out.println("Errores:");
                 System.out.println( cE );
             }
         System.out.println("Tokens:");
         System.out.println(tokens.toString().replace(",","\n\n"));
-
-        //Parser prsr = new Parser( tokens );
-
-        
-       // prsr.parse();
-        
-      //  System.out.println(prsr.getArbolSintactico().imprimirArbol())
-        ;
-
-        
     }
 
 }

@@ -1,5 +1,6 @@
 package com.compiler.engine.services;
 
+import com.compiler.engine.models.NodoParseTree;
 import com.compiler.models.Automata;
 import com.compiler.models.tokensLexicos.TokenError;
 import com.compiler.engine.models.exceptions.CompilException;
@@ -48,6 +49,9 @@ public class ProgramService {
 
     public void agregarAutomata( Automata automata ) {
         programa.agregarAutomata( automata );
+    }
+    public void agregarArbolSintactico(NodoParseTree arbol) {
+        programa.setParseTree( arbol );
     }
 
 }
