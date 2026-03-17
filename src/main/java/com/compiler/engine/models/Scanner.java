@@ -69,7 +69,7 @@ public class Scanner {
     }
 
     //PRINCIPAL:
-    public void scan( String codigoFuente) throws CompilException {
+    public void scan( String codigoFuente ) throws CompilException {
 
         inicializar(codigoFuente);
 
@@ -82,10 +82,14 @@ public class Scanner {
                     || esCadena() || esComentario() )
                 continue;
                 agregarError(new Token( lineaIn, columnaIn, TokenType.UNKNOWN, String.valueOf(carAct)), "Token Desconocido");
-            break;
+                iCar++;
+            //break;
         }
 
         agregarToken( TokenType.EOF );
+    }
+
+    public void LanzarErrores() throws CompilException {
         programa.lanzarErrores();
     }
 

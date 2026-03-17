@@ -61,7 +61,7 @@ public class AppScanner {
             }
             """;
 
-    public static ProgramService scan() throws CompilException {
+    public static ProgramService scan( String code ) throws CompilException {
         ProgramService programService = new ProgramService();
         Scanner scanner = new Scanner( programService );
         scanner.scan( code );
@@ -71,7 +71,7 @@ public class AppScanner {
     public static void main(String[] args) {
         List<Token> tokens=null;
             try{
-                tokens = scan().getTokens();
+                tokens = scan(code).getTokens();
             } catch ( CompilException cE) {
                 System.out.println("Errores:");
                 System.out.println( cE );
