@@ -21,7 +21,7 @@ public class TablaSimbolos {
     }
 
     public String toString() {
-       String salida = "\n-- Tabla de Símbolos --";
+       String salida = "\n-- Tabla de Símbolos -- \n";
             for (Simbol s : simbolos.values())
                 salida += s.getLexema() + " -> " + s.getDataType() + " = " + s.getFormatType() +"\n";
         return salida;
@@ -36,8 +36,12 @@ public class TablaSimbolos {
     }
 
     public void pushScope() {
-        TablaSimbolos nuevaTabla = new TablaSimbolos();
-        nuevaTabla.setTablaPadre(this);
+        TablaSimbolos tablaActual = new TablaSimbolos();
+        tablaActual.simbolos = this.simbolos;
+        tablaActual.tablaPadre = this.tablaPadre;
+
+        this.simbolos = new LinkedHashMap<>();
+        this.tablaPadre = tablaActual;
     }
 
     public void popScope() {
