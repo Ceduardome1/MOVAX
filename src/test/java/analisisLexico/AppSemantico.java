@@ -5,7 +5,6 @@ import com.compiler.engine.models.SemanticAnalizer;
 import com.compiler.engine.models.exceptions.CompilError;
 import com.compiler.engine.models.exceptions.CompilException;
 import com.compiler.engine.services.ProgramService;
-import com.compiler.engine.services.SemanticsService;
 import com.compiler.models.AST;
 import com.compiler.models.tokensLexicos.Token;
 
