@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.Stack;
 
+import com.compiler.engine.models.exceptions.CompilException;
+import com.compiler.engine.models.exceptions.CompilExceptionType;
+import com.compiler.engine.services.ProgramService;
 import com.compiler.models.tokensLexicos.Token;
 import com.compiler.models.tokensLexicos.types.TokenType;
 
@@ -13,16 +16,28 @@ public class Parser {
     private List<Token> tokens = new LinkedList<>();
     private boolean ParserError = false;
     private TokenType Tok;
-    private static int iterator = 0;
+    private int iterator = 0;
     private NodoParseTree arbolSintactico;
+    private ProgramService programService;
 
-    public Parser(List<Token> tokens) {
+    public Parser(List<Token> tokens, ProgramService programService) {
         this.tokens = tokens;
+        this.programService = programService;
     }
 
     // "El método" con mayuscula
    public void parse() {
+        programService.setException(new CompilException(CompilExceptionType.SINTACTICO));
+        this.iterator = 0;
+        this.ParserError = false;
+
         PROGRAMA();
+
+        try {
+            programService.lanzarErrores();
+        } catch (CompilException e) {
+            e.printStackTrace();
+        }
     }
 
     
@@ -37,8 +52,12 @@ public class Parser {
         this.Tok = this.tokens.get(iterator).getTokenType();
 
         // Declaración de funciones
-        while (esReturnable(this.Tok)) 
+        while (esReturnable(this.Tok)) {
+            int startIterator = iterator;
             nodoPadre.agregarHijo(FUNCION());
+            if (this.ParserError || iterator == startIterator)
+                break;
+        }
 
         return nodoPadre;
     }
@@ -85,12 +104,12 @@ public class Parser {
 
     }
 
-
     private NodoParseTree INSTRUCCION() {
-
+        if (ParserError) 
+            return null;
+        
         NodoParseTree nodo = new NodoParseTree(ProductionType.INSTRUCCION);
 
-        // Caso <->
         if (Tok == TokenType.RBRACE || Tok == TokenType.EOF)
             return null;
 
@@ -107,6 +126,7 @@ public class Parser {
         }
         else if (Tok == TokenType.IDENTIFIER) {
             nodo.agregarHijo(ASIGNACION());
+            nodo.agregarHijo(eat(TokenType.SEMICOLON));
         }
         else if (Tok == TokenType.FOR) {
             nodo.agregarHijo(FOR());
@@ -119,8 +139,7 @@ public class Parser {
             nodo.agregarHijo(eat(TokenType.SEMICOLON));
         }
         else {
-            this.ParserError = true;
-            System.exit(0);
+            reportParserError("Parser: Error sintáctico. Instrucción no válida");
             return null;
         }
 
@@ -135,6 +154,9 @@ public class Parser {
             NodoParseTree stmt = INSTRUCCION();
             if (stmt != null)
                 lista.agregarHijo(stmt);
+
+            if (this.ParserError)
+                break;
         }
 
         return lista;
@@ -175,6 +197,7 @@ public class Parser {
 
         return ifNodo;
     }
+    
     private NodoParseTree FOR() {
         
         NodoParseTree forNodo = new NodoParseTree(ProductionType.FOR);
@@ -239,7 +262,6 @@ public class Parser {
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
-        asigNodo.agregarHijo(eat(TokenType.SEMICOLON));
 
         return asigNodo;
     }
@@ -283,6 +305,7 @@ public class Parser {
 
         return decl;
     }
+
     private NodoParseTree INIT_ARRAY()  {
 
         NodoParseTree initNode = new NodoParseTree(ProductionType.INIT_ARRAY);
@@ -305,15 +328,20 @@ public class Parser {
 
     private NodoParseTree CALCULO(TokenType... limites) {
 
+        if (ParserError) return null;
+
         Set<TokenType> limitesSet = Set.of(limites);        
         NodoParseTree nodoCalculo = new NodoParseTree(ProductionType.CALCULO);
         Stack<NodoParseTree> operandos = new Stack<>();
         Stack<NodoParseTree> operadores = new Stack<>();
         int nivelParentesis = 0;
+        boolean esperaOperador = false;
         
         while (this.Tok != TokenType.SEMICOLON && 
         this.Tok != TokenType.EOF &&
         !(limitesSet.contains(this.Tok) && nivelParentesis == 0)) {
+            if (this.ParserError)
+                break;
             
             // Procesar operadores unarios de punteros (prefijos)
             if (this.Tok == TokenType.ASTERISK && esInicioDeExpresion()) {
@@ -339,7 +367,7 @@ public class Parser {
             }
            
             if (this.Tok == TokenType.AND && esInicioDeExpresion()) {
-                NodoParseTree operadorUnario = eat(TokenType.UNARY_AMPERSAND);
+                NodoParseTree operadorUnario = eat(TokenType.AND);
                 operadorUnario.getToken().setTokenType(TokenType.UNARY_AMPERSAND);
                 operadores.push(operadorUnario);
                 continue;
@@ -358,9 +386,21 @@ public class Parser {
             
             // Procesar operandos
             if (esOperando(this.Tok) || this.Tok == TokenType.STRING) {
+                if (esperaOperador) {
+                    Token tokenActual = this.tokens.get(iterator);
+                    agregarError(tokenActual, "Parser: Se esperaba un operador o ';' antes de '" + tokenActual.getLexema() + "'");
+                    this.ParserError = true;
+                    break;
+                }
                 
                 if (esFuncion(this.Tok)) {
-                    operandos.push(CALL());
+                    int startIterator = iterator;
+                    NodoParseTree callNode = CALL();
+                    if (this.ParserError || callNode == null || iterator == startIterator) {
+                        reportParserError("Parser: Error sintáctico en llamada a función");
+                        break;
+                    }
+                    operandos.push(callNode);
                 } 
                 else if (esElementoArray(this.Tok)) {
                     operandos.push(ARRAY_ACCESS());    
@@ -368,6 +408,7 @@ public class Parser {
                 else {
                     operandos.push(eat(this.Tok));
                 }
+                esperaOperador = true;
                 
                 // Procesar operadores unarios que están en la pila
                while (!operadores.isEmpty() && esOperadorUnario(operadores.peek())) {
@@ -396,9 +437,16 @@ public class Parser {
                 }
                 
                 operadores.push(eat(this.Tok));
+                esperaOperador = false;
             }
             // Paréntesis izquierdo
             else if (this.Tok == TokenType.LPAREN) {
+                if (esperaOperador) {
+                    Token tokenActual = this.tokens.get(iterator);
+                    agregarError(tokenActual, "Parser: Se esperaba un operador antes de '" + tokenActual.getLexema() + "'");
+                    this.ParserError = true;
+                    break;
+                }
                 operadores.push(eat(TokenType.LPAREN));
                 nivelParentesis++;
             }
@@ -507,7 +555,6 @@ public class Parser {
         }
     }
 
-
     // Sobrecarga para mantener compatibilidad
     private NodoParseTree CALCULO() {
         return CALCULO(TokenType.SEMICOLON);
@@ -515,7 +562,7 @@ public class Parser {
     private void construirSubArbol(Stack<NodoParseTree> operandos, Stack<NodoParseTree> operadores) {
 
         if (operadores.isEmpty()) {
-            this.ParserError = true;
+            reportParserError("Parser: Error sintáctico. Operador faltante");
             return;
         }
         
@@ -524,7 +571,7 @@ public class Parser {
         // Verificar si es operador unario
         if (esOperadorUnario(operador)) {
             if (operandos.isEmpty()) {
-                this.ParserError = true;
+                reportParserError("Parser: Error sintáctico. Operando faltante para operador unario");
                 return;
             }
             
@@ -540,7 +587,7 @@ public class Parser {
         
         // Operador binario
         if (operandos.size() < 2) {
-            this.ParserError = true;
+            reportParserError("Parser: Error sintáctico. Operandos insuficientes para operador binario");
             return;
         }
         
@@ -561,28 +608,51 @@ public class Parser {
     // llamada a funciones
     private NodoParseTree CALL() {  
         NodoParseTree nodoLlamada = new NodoParseTree(ProductionType.LLAMADA);
-        
-        nodoLlamada.agregarHijo(eat(TokenType.IDENTIFIER));
-        nodoLlamada.agregarHijo(eat(TokenType.LPAREN));
-        
-        // Procesar argumentos usando CALCULO
-        if (this.Tok != TokenType.RPAREN) {
-            NodoParseTree argumentos = new NodoParseTree(ProductionType.ARGUMENTO);
+        try {
+            if (this.ParserError)
+                return nodoLlamada;
+
+            NodoParseTree idNode = eat(TokenType.IDENTIFIER);
+            if (idNode == null || this.ParserError)
+                return nodoLlamada;
+            nodoLlamada.agregarHijo(idNode);
+
+            NodoParseTree lparen = eat(TokenType.LPAREN);
+            if (lparen == null || this.ParserError)
+                return nodoLlamada;
+            nodoLlamada.agregarHijo(lparen);
             
-            // Primer argumento
-            argumentos.agregarHijo(CALCULO(TokenType.COMMA, TokenType.RPAREN));
-            
-            // Argumentos adicionales
-            while (this.Tok == TokenType.COMMA) {
-                eat(TokenType.COMMA);
-                argumentos.agregarHijo(CALCULO(TokenType.COMMA, TokenType.RPAREN));
+            // Procesar argumentos usando CALCULO
+            if (this.Tok != TokenType.RPAREN) {
+                NodoParseTree argumentos = new NodoParseTree(ProductionType.ARGUMENTO);
+                
+                // Primer argumento
+                NodoParseTree firstArg = CALCULO(TokenType.COMMA, TokenType.RPAREN);
+                if (this.ParserError)
+                    return nodoLlamada;
+                argumentos.agregarHijo(firstArg);
+                
+                // Argumentos adicionales
+                while (this.Tok == TokenType.COMMA) {
+                    eat(TokenType.COMMA);
+                    if (this.ParserError)
+                        return nodoLlamada;
+                    NodoParseTree arg = CALCULO(TokenType.COMMA, TokenType.RPAREN);
+                    if (this.ParserError)
+                        return nodoLlamada;
+                    argumentos.agregarHijo(arg);
+                }
+                
+                nodoLlamada.agregarHijo(argumentos);
             }
             
-            nodoLlamada.agregarHijo(argumentos);
+            NodoParseTree rparen = eat(TokenType.RPAREN);
+            if (rparen == null || this.ParserError)
+                return nodoLlamada;
+            nodoLlamada.agregarHijo(rparen);
+        } catch (StackOverflowError e) {
+            reportParserError("Parser: Error sintÃ¡ctico. Llamada recursiva excesiva");
         }
-        
-        nodoLlamada.agregarHijo(eat(TokenType.RPAREN));
-        
         return nodoLlamada;
     }
 
@@ -693,17 +763,17 @@ public class Parser {
             
     }
 
-    
     private boolean esFuncion(TokenType t) {
         return
             t == TokenType.IDENTIFIER &&
+            iterator + 1 < tokens.size() &&
             tokens.get(iterator+1).getTokenType() == TokenType.LPAREN;
     }
     
-
     private boolean esElementoArray(TokenType t) {
         return
             t == TokenType.IDENTIFIER &&
+            iterator + 1 < tokens.size() &&
             tokens.get(iterator+1).getTokenType() == TokenType.LBRACKET;
     }
     
@@ -714,25 +784,36 @@ public class Parser {
             return null;
         
         if (this.Tok.equals(tok)) {
-            String lexema = "";
-            if (iterator < tokens.size()) 
-                lexema = tokens.get(iterator).getLexema();
-                        
+
             // Crear nodo con tipo, valor y lexema
             Token tokenActual = this.tokens.get(iterator);
-
             NodoParseTree nodo = new NodoParseTree(tokenActual);
-
             
-            System.out.println(" Token consumido: " + this.Tok + " (lexema: '" + lexema + "') en línea " + 0);
             Avanzar();
             return nodo;
         } else {
             this.ParserError = true;
-            System.err.println("Parser: Error sintáctico en línea " + 0 +
-                            ". Se esperaba " + tok.name() + " pero se encontró " + this.Tok.name());            
+            Token tokenActual = tokens.get(iterator);
+            agregarError(tokens.get(iterator), "Parser: Error sintáctico \nLínea: " + tokenActual.getLinea() + "\nColumna: " + tokenActual.getColumna() + "\n" +
+                        "Se esperaba " + tok.name() + ", pero se encontró " + this.Tok.name());
             return null;
         }
+    }
+    
+    private void agregarError(Token token, String msg) {
+        programService.agregarError(token, msg);
+    }
+
+    private void reportParserError(String msg) {
+        Token tokenActual;
+
+        if (iterator >= 0 && iterator < tokens.size())
+            tokenActual = tokens.get(iterator);
+        else 
+            tokenActual = new Token(0, 0, TokenType.UNKNOWN, "<eof>");
+        
+        agregarError(tokenActual, msg);
+        this.ParserError = true;
     }
 
     private void Avanzar() {
