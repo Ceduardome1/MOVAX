@@ -30,8 +30,8 @@ public class SemanticAnalizer {
         this.programa = programa;
     }
 
-    public void analyze(NodoParseTree arbolSintactico) {
-
+    public void analyze() {
+        NodoParseTree arbolSintactico = programa.getArbolSintactico();
         this.ast = new AST(arbolSintactico);
 
         if (ast.getRoot() != null) {
