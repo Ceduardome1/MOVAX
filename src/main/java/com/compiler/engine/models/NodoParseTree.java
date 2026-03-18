@@ -103,7 +103,6 @@ public class NodoParseTree {
             case RBRACKET: return true;
             case SEMICOLON: return true;
             case COMMA: return true;
-
             default: return false;
         }
     }

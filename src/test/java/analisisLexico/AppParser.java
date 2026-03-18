@@ -60,12 +60,20 @@ public class AppParser {
             }
             """;
 
+    public static ProgramService parse( String code ) throws CompilException, CompilError {
+         ProgramService programService = AppScanner.scan(code);
+         programService.lanzarErrores();
+         Parser parser = new Parser( programService );
+         parser.parse();
+         return  programService;
+    }
+
     public static void main(String[] args) {
         ProgramService programService = null;
          List<Token> tokens=null;
             try{
 
-                programService = AppScanner.scan(code);
+                programService = parse( code );
                 tokens =  programService.getTokens();
                 System.out.println("Tokens: \n" + tokens);
                 programService.lanzarErrores();

@@ -26,15 +26,15 @@ public class SemanticAnalizer {
         this.programa = programa;
     }
 
-    public void analyze(NodoParseTree arbolSintactico) {
-
+    public void analyze( ) {
+        NodoParseTree arbolSintactico = programa.getArbolSintactico();
         this.ast = new AST(arbolSintactico);
 
         symbols.pushScope(); // global
         visit(ast.getRoot());
         symbols.popScope();
 
-        programa.setException(new CompilException(CompilExceptionType.SEMANTICO));
+        programa.setException( new CompilException(CompilExceptionType.SEMANTICO) );
     }
 
     private void visit(NodoParseTree node) {
@@ -49,14 +49,14 @@ public class SemanticAnalizer {
             case PROGRAMA:
                 for (NodoParseTree h : node.getHijos())
                     visit(h);
-                break;
+                return;
 
             case BLOQUE:
                 symbols.pushScope();
                 for (NodoParseTree h : node.getHijos())
                     visit(h);
                 symbols.popScope();
-                break;
+                return;
 
             case FUNCION:
 
@@ -130,11 +130,11 @@ public class SemanticAnalizer {
                 if (hasBody) 
                     visit(bloqueNode);
                 
-                break;
+                return;
 
             case PARAMS:
                 // params se procesan en FUNCION
-                break;
+                return;
 
             case DECLARACION:
                 // extraer tipo + identificador
@@ -153,21 +153,21 @@ public class SemanticAnalizer {
                 // insertar simbolo
                 symbols.InsertarSimbolo(new Simbol(tokenVarId, varType));
 
-                break;
+                return;
 
             case ASIGNACION:
                 // validar variable
-                break;
+                return;
 
             case IF:
             case FOR:
                 // inferType(cond) == BOOLEANO ?
-                break;
+                return;
 
             case RETURN:
                 // comparar con currentFunctionReturn
                 // si hay
-                break;
+                return;
 
             default:
                 for (NodoParseTree h : node.getHijos())

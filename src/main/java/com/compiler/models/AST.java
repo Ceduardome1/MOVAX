@@ -11,7 +11,7 @@ public class AST {
     private ASTNode root;
     
     public AST(NodoParseTree arbolSintactico) {
-        this.root = toAST(arbolSintactico);        
+        this.root = toAST( arbolSintactico );
     }
 
     private ASTNode toAST(NodoParseTree n) {

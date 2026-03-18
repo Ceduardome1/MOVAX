@@ -1,6 +1,7 @@
 package com.compiler.engine.services;
 
 import com.compiler.engine.models.NodoParseTree;
+import com.compiler.models.AST;
 import com.compiler.models.Automata;
 import com.compiler.models.tokensLexicos.TokenError;
 import com.compiler.engine.models.exceptions.CompilException;
@@ -54,4 +55,11 @@ public class ProgramService {
         programa.setParseTree( arbol );
     }
 
+    public NodoParseTree getArbolSintactico() {
+        return programa.getParseTree();
+    }
+
+    public AST getAst() {
+        return programa.getAst();
+    }
 }
