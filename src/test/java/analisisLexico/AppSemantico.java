@@ -63,7 +63,7 @@ public class AppSemantico {
             }
             """;
 
-    public static ProgramService analize() throws CompilError, CompilException {
+    public static ProgramService analize( String code ) throws CompilError, CompilException {
         ProgramService programa = AppParser.parse( code );
         SemanticAnalizer semantics = new SemanticAnalizer(programa);
         semantics.analyze();
@@ -76,7 +76,7 @@ public class AppSemantico {
          List<Token> tokens=null;
             try{
 
-                programService = analize();
+                programService = analize( code );
 
                 tokens =  programService.getTokens();
                 System.out.println("Tokens: \n" + tokens);
