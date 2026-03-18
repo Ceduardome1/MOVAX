@@ -1,6 +1,6 @@
 package com.compiler.models.tokensLexicos;
 
-public class TokenError extends Token{
+public class TokenError extends Token {
 
     private final String message;
 
