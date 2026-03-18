@@ -64,4 +64,18 @@ public enum TokenType {
     public boolean esOperador() {
         return precedencia > 0;
     }
+
+    public boolean esComparador() {
+        return 
+            this == AND ||
+            this == OR ||
+            this == LT ||
+            this == GT ||
+            this == LE ||
+            this == GE ||
+            this == EQ ||
+            this == NE;
+
+
+    }
 }
