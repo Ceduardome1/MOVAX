@@ -89,10 +89,9 @@ public class NodoParseTree {
     }
 
     public boolean esDespreciableParaAST() {
-        if (this.token == null && this.prodType == null) 
-            return true;
-
-        if (this.token.getTokenType() == null)
+        // Solo despreciar tokens de puntuación; los nodos sin token (no terminales)
+        // no deben descartarse, y los terminales con prodType null tampoco.
+        if (this.token == null)
             return false;
 
         switch (this.token.getTokenType()) {
@@ -100,8 +99,6 @@ public class NodoParseTree {
             case RBRACE: return true;
             case LPAREN: return true;
             case RPAREN: return true;
-            case LBRACKET: return true;
-            case RBRACKET: return true;
             case SEMICOLON: return true;
             case COMMA: return true;
 
