@@ -20,6 +20,9 @@ public class AppSemantico {
 
             int main() {
                 int x = (5 + 3) * (2 - 1);    
+                if(x) {
+                    printf("hello");
+                }
             }
 
             """;

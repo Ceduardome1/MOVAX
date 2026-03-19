@@ -121,8 +121,13 @@ public class SemanticAnalizer {
             case IF:
                 handleIf(node);
                 break;
+            
             case FOR:
                 handleFor(node);
+                break;
+
+            case WHILE:
+                handleWhile(node);
                 break;
 
             case RETURN:
@@ -143,6 +148,41 @@ public class SemanticAnalizer {
             default:
                 for (ASTNode h : node.getHijosAST())
                     visit(h);
+        }
+    }
+
+    
+    private void handleWhile(ASTNode node) {
+        if (node == null)
+            return;
+
+        Token whileToken = node.getToken();
+        ASTNode conditionNode = findConditionNode(node);
+
+        loopDepth++;
+        try {
+            for (ASTNode h : node.getHijosAST()) {
+                if (h == null)
+                    continue;
+
+                if (h == conditionNode) {
+                    continue;
+                }
+
+                visit(h);
+            }
+        } finally {
+            loopDepth--;
+        }
+
+        if (conditionNode == null)
+            return;
+
+        DataType conditionType = inferExpressionType(conditionNode);
+        if (conditionType != null && conditionType != DataType.BOOLEANO) {
+            Token errorToken = whileToken != null ? whileToken : findFirstToken(conditionNode);
+            if (errorToken != null)
+                agregarError(errorToken, "La condicion del while debe ser de tipo BOOLEANO");
         }
     }
 
@@ -168,14 +208,13 @@ public class SemanticAnalizer {
             return;
 
         Token ifToken = node.getToken();
-        ASTNode conditionNode = null;
+        ASTNode conditionNode = findConditionNode(node);
 
         for (ASTNode h : node.getHijosAST()) {
             if (h == null)
                 continue;
 
-            if (conditionNode == null && h.getProdType() == ProductionType.CALCULO) {
-                conditionNode = h;
+            if (h == conditionNode) {
                 continue;
             }
 
@@ -192,6 +231,27 @@ public class SemanticAnalizer {
             if (errorToken != null)
                 agregarError(errorToken, "La condicion del if debe ser de tipo BOOLEANO");
         }
+    }
+
+    private ASTNode findConditionNode(ASTNode node) {
+        if (node == null)
+            return null;
+
+        for (ASTNode h : node.getHijosAST()) {
+            if (h == null || h.getProdType() == ProductionType.BLOQUE)
+                continue;
+
+            Token token = h.getToken();
+            if (token != null) {
+                TokenType tokenType = token.getTokenType();
+                if (tokenType == TokenType.IF || tokenType == TokenType.WHILE || tokenType == TokenType.ELSE)
+                    continue;
+            }
+
+            return h;
+        }
+
+        return null;
     }
 
     private void handleFor(ASTNode node) {

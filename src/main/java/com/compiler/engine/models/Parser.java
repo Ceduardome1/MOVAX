@@ -260,6 +260,9 @@ public class Parser {
         else if (tipoTokenAct == TokenType.FOR) {
             nodo.agregarHijo(FOR());
         }
+        else if (tipoTokenAct == TokenType.WHILE) {
+            nodo.agregarHijo(WHILE());
+        }
         else if (tipoTokenAct == TokenType.IF) {
             nodo.agregarHijo(IF());
         }
@@ -334,6 +337,21 @@ public class Parser {
 
         return ifNodo;
     }
+
+    private NodoParseTree WHILE() throws CompilError {
+        NodoParseTree whileNodo = new NodoParseTree(ProductionType.WHILE);
+
+        whileNodo.agregarHijo(eat(TokenType.WHILE));
+        
+        whileNodo.agregarHijo(eat(TokenType.LPAREN));
+        whileNodo.agregarHijo(CALCULO(TokenType.RPAREN));
+        whileNodo.agregarHijo(eat(TokenType.RPAREN));
+
+        whileNodo.agregarHijo(BLOQUE());
+
+        return whileNodo;
+    }
+
     private NodoParseTree FOR() throws CompilError {
         
         NodoParseTree forNodo = new NodoParseTree(ProductionType.FOR);
