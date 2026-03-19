@@ -9,33 +9,6 @@ import java.util.List;
 
 public class AppScanner {
 
-    private static String code = """
-            /**/
-            void bubbleSort(int nums[], int length);
-            void quickSort(int nums[], int inicio, int fin);
-
-            int main(){
-                int X = 2;
-                X = sum(3);
-                for(int i = 0; i<10; i++){
-                    printf("hello world");
-                    int r = 23;
-                    
-                }
-                
-                return 0;
-            }
-
-            int sum(int a, int b){
-                return a + b;
-            }
-
-            void foo(){
-                return;
-            }
-
-            """;
-
     public static ProgramService scan( String code ) throws CompilException {
         ProgramService programService = new ProgramService();
         Scanner scanner = new Scanner( programService );
@@ -44,7 +17,16 @@ public class AppScanner {
     }
 
     public static void main(String[] args) {
+        
+        String code = "int main() {\n" +
+                "    int a = -005*-5;\n" +
+                "    int b = 0x10;\n" +
+                "    int sum = a + b;\n" +
+                "    return 0;\n" +
+                "}";
+
         List<Token> tokens=null;
+
             try{
                 tokens = scan(code).getTokens();
             } catch ( CompilException cE) {
