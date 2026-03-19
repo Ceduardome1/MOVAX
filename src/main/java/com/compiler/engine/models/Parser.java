@@ -114,7 +114,8 @@ public class Parser {
         return tipo == TokenType.UNARY_ASTERISK ||
                tipo == TokenType.UNARY_MINUS ||
                tipo == TokenType.UNARY_AMPERSAND ||
-               tipo == TokenType.UNARY_PLUS;
+               tipo == TokenType.UNARY_PLUS ||
+               tipo == TokenType.NOT;
 
     }
 
@@ -155,6 +156,7 @@ public class Parser {
         return
             t == TokenType.NUMBER       ||
             t == TokenType.REAL         ||
+            t == TokenType.BOOL         ||
             t == TokenType.IDENTIFIER   ||
             esFuncion(t);
 
@@ -263,6 +265,14 @@ public class Parser {
         }
         else if (tipoTokenAct == TokenType.RETURN) {
             nodo.agregarHijo(RETURN());
+            nodo.agregarHijo(eat(TokenType.SEMICOLON));
+        }
+        else if (tipoTokenAct == TokenType.CONTINUE) {
+            nodo.agregarHijo(eat(TokenType.CONTINUE));
+            nodo.agregarHijo(eat(TokenType.SEMICOLON));
+        }
+        else if (tipoTokenAct == TokenType.BREAK) {
+            nodo.agregarHijo(eat(TokenType.BREAK));
             nodo.agregarHijo(eat(TokenType.SEMICOLON));
         }
         else {
@@ -421,9 +431,17 @@ public class Parser {
         }
 
         else if (this.tipoTokenAct == TokenType.ASSIGN) {
-
             NodoParseTree init = new NodoParseTree(ProductionType.INIT);
             init.agregarHijo(eat(TokenType.ASSIGN));
+
+            if (this.tipoTokenAct == TokenType.SEMICOLON) {
+                throw new CompilError(
+                    CompilExceptionType.SINTACTICO,
+                    getTokenErrorContext(),
+                    "Se esperaba una expresion despues de '='"
+                );
+            }
+
             init.agregarHijo(CALCULO(TokenType.SEMICOLON));
 
             decl.agregarHijo(init);

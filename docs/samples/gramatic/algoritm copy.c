@@ -9,7 +9,7 @@ int main(){
     
     printf("Hello");
 
-    int a = 3;
+    int a = !3;
 
     printf("%d", a);
 

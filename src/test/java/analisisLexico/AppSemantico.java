@@ -14,18 +14,14 @@ public class AppSemantico {
 
     private static final String separador = "*************************************************************";
     private static final String code = """
-
-            bool esPar(int a);
+            void foo() {
+                return;
+            }   
 
             int main() {
-                int n = 3;
-                bool x = esPar(n);
-                return 0;
+                int x = (5 + 3) * (2 - 1);    
             }
 
-            bool esPar(int a) {
-                return a % 2 == 0;
-            }
             """;
 
     public static ProgramService analize( String code ) throws CompilError, CompilException {

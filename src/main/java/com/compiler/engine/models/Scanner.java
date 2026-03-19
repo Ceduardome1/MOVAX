@@ -37,6 +37,8 @@ public class Scanner {
             Map.entry("if", TokenType.IF),
             Map.entry("int", TokenType.INT),
             Map.entry("bool", TokenType.BOOL),
+            Map.entry("true", TokenType.BOOL),
+            Map.entry("false", TokenType.BOOL),
             Map.entry("long", TokenType.LONG),
             Map.entry("register", TokenType.REGISTER),
             Map.entry("return", TokenType.RETURN),
@@ -561,7 +563,7 @@ public class Scanner {
                 agregarToken(TokenType.NE);
             } else agregarToken(TokenType.NOT);
 
-            return false;
+            return true;
         }
 
         if (carAct == '<') {

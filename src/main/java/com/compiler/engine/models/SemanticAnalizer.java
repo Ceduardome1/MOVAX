@@ -25,6 +25,7 @@ public class SemanticAnalizer {
     private Token currentFunctionNameToken;
     private List<Parametro> currentFunctionParams;
     private Stack<DataType> pilaDeTiposCalculo = new Stack<>();
+    private int loopDepth = 0;
 
     public SemanticAnalizer(ProgramService programa) {
         this.programa = programa;
@@ -80,9 +81,16 @@ public class SemanticAnalizer {
     }
 
     private void visit(ASTNode node) {
+        if (node == null)
+            return;
 
         if (node.esDespreciableParaAST()) 
             return;
+
+        if (node.getProdType() == null) {
+            handleTerminalNode(node);
+            return;
+        }
         
         switch (node.getProdType()) {
 
@@ -111,7 +119,7 @@ public class SemanticAnalizer {
                 break;
 
             case IF:
-                // inferType(cond) == BOOLEANO ?
+                handleIf(node);
                 break;
             case FOR:
                 handleFor(node);
@@ -128,9 +136,61 @@ public class SemanticAnalizer {
             case CALCULO:
                 handleCalculo(node);
                 break;
+
+            case ARRAY_ACCESS:
+                handleArrayAccess(node);
+                break;
             default:
                 for (ASTNode h : node.getHijosAST())
                     visit(h);
+        }
+    }
+
+    private void handleArrayAccess(ASTNode node) {
+        if (node == null)
+            return;
+
+        inferLValueType(node);
+
+        ASTNode indexNode = findArrayIndexNode(node);
+        if (indexNode == null)
+            return;
+        DataType indexType = inferExpressionType(indexNode);
+        if (indexType != null && indexType != DataType.ENTERO && indexType != DataType.LONG) {
+            Token errorToken = findFirstToken(indexNode);
+            if (errorToken != null)
+                agregarError(errorToken, "El indice del arreglo debe ser entero");
+        }
+    }
+
+    private void handleIf(ASTNode node) {
+        if (node == null)
+            return;
+
+        Token ifToken = node.getToken();
+        ASTNode conditionNode = null;
+
+        for (ASTNode h : node.getHijosAST()) {
+            if (h == null)
+                continue;
+
+            if (conditionNode == null && h.getProdType() == ProductionType.CALCULO) {
+                conditionNode = h;
+                continue;
+            }
+
+            if (!h.esTerminal() || h.getProdType() == ProductionType.BLOQUE)
+                visit(h);
+        }
+
+        if (conditionNode == null)
+            return;
+
+        DataType conditionType = inferExpressionType(conditionNode);
+        if (conditionType != null && conditionType != DataType.BOOLEANO) {
+            Token errorToken = ifToken != null ? ifToken : findFirstToken(conditionNode);
+            if (errorToken != null)
+                agregarError(errorToken, "La condicion del if debe ser de tipo BOOLEANO");
         }
     }
 
@@ -139,6 +199,7 @@ public class SemanticAnalizer {
             return;
 
         symbols.pushScope();
+        loopDepth++;
         try {
             for (ASTNode h : node.getHijosAST()) {
                 if (h == null)
@@ -170,8 +231,18 @@ public class SemanticAnalizer {
                 }
             }
         } finally {
+            loopDepth--;
             symbols.popScope();
         }
+    }
+
+    private void handleTerminalNode(ASTNode node) {
+        Token token = node.getToken();
+        if (token == null || token.getTokenType() == null)
+            return;
+
+        if ((token.getTokenType() == TokenType.CONTINUE || token.getTokenType() == TokenType.BREAK) && loopDepth <= 0)
+            agregarError(token, "La sentencia '" + token.getLexema() + "' solo puede usarse dentro de un ciclo");
     }
 
     private void handleCalculo(ASTNode node) {
@@ -237,6 +308,34 @@ public class SemanticAnalizer {
         programa.agregarError(token, msg);
     }
 
+    private Token findFirstToken(ASTNode node) {
+        if (node == null)
+            return null;
+
+        if (node.getToken() != null)
+            return node.getToken();
+
+        for (ASTNode h : node.getHijosAST()) {
+            Token token = findFirstToken(h);
+            if (token != null)
+                return token;
+        }
+
+        return null;
+    }
+
+    private ASTNode findArrayIndexNode(ASTNode node) {
+        if (node == null || node.getProdType() != ProductionType.ARRAY_ACCESS)
+            return null;
+
+        for (ASTNode h : node.getHijosAST()) 
+            if (h != null && h.getProdType() == ProductionType.CALCULO)
+                return h;
+
+        return null;
+    }
+
+
     private void handleAsignacion(ASTNode node) {
 
         if (node == null)
@@ -271,7 +370,10 @@ public class SemanticAnalizer {
 
         if (!isAssignable(lhsType, rhsType)) {
             agregarError(assignNode.getToken(), "Tipos incompatibles en asignacion: " + lhsType + " = " + rhsType);
+            return;
         }
+
+        markInitialized(lhs);
     }
 
     private void handlePrograma(ASTNode node){
@@ -285,6 +387,7 @@ public class SemanticAnalizer {
         symbols.pushScope();
         for (ASTNode h : node.getHijosAST())
             visit(h);
+        System.out.println(symbols.toString());
         symbols.popScope();
     }
 
@@ -377,7 +480,9 @@ public class SemanticAnalizer {
                         continue;
                     }
 
-                    symbols.InsertarSimbolo(new Simbol(tokenParamId, paramType));
+                    Simbol paramSymbol = new Simbol(tokenParamId, paramType);
+                    paramSymbol.setInitialized(true);
+                    symbols.InsertarSimbolo(paramSymbol);
                 }
             }
 
@@ -420,7 +525,6 @@ public class SemanticAnalizer {
         }
 
         symbols.InsertarSimbolo(new Simbol(tokenVarId, varType));
-        System.out.println(symbols.toString());
 
         // Validar inicializacion si existe (declaracion con asignacion)
         for (ASTNode h : node.getHijosAST()) {
@@ -496,8 +600,9 @@ public class SemanticAnalizer {
                 return null;
             }
 
-            if (node.getHijosAST().size() > 1) {
-                DataType indexType = inferExpressionType(node.getHijosAST().get(1));
+            ASTNode indexNode = findArrayIndexNode(node);
+            if (indexNode != null) {
+                DataType indexType = inferExpressionType(indexNode);
                 if (indexType != null && indexType != DataType.ENTERO && indexType != DataType.LONG) {
                     agregarError(idToken, "El indice del arreglo debe ser entero");
                 }
@@ -575,6 +680,10 @@ public class SemanticAnalizer {
                     agregarError(token, "Se esperaba una variable, no una funcion");
                     return null;
                 }
+                if (!simbolo.isInitialized()) {
+                    agregarError(token, "Variable '" + token.getLexema() + "' no inicializada");
+                    return null;
+                }
                 if (isArrayType(simbolo.getDataType())) {
                     if (!allowArrayReference) {
                         agregarError(token, "Uso invalido de arreglo sin indice");
@@ -586,7 +695,20 @@ public class SemanticAnalizer {
                 break;
         }
 
-        if (t.esComparador() || t == TokenType.LAND || t == TokenType.LOR || t == TokenType.NOT) {
+        if (t == TokenType.NOT) {
+            if (node.getHijosAST().isEmpty())
+                return null;
+
+            DataType opType = inferExpressionType(node.getHijosAST().get(0), allowArrayReference);
+            if (opType != null && opType != DataType.BOOLEANO) {
+                agregarError(token, "Operador ! requiere tipo booleano");
+                return null;
+            }
+
+            return DataType.BOOLEANO;
+        }
+
+        if (t.esComparador() || t == TokenType.LAND || t == TokenType.LOR) {
             for (ASTNode h : node.getHijosAST())
                 inferExpressionType(h, allowArrayReference);
             return DataType.BOOLEANO;
@@ -741,6 +863,25 @@ public class SemanticAnalizer {
             tabla = tabla.getTablaPadre();
         }
         return null;
+    }
+
+    private void markInitialized(ASTNode node) {
+        if (node == null)
+            return;
+
+        if (node.getProdType() == ProductionType.ARRAY_ACCESS) {
+            if (node.getHijosAST().isEmpty())
+                return;
+            node = node.getHijosAST().get(0);
+        }
+
+        Token token = node.getToken();
+        if (token == null || token.getTokenType() != TokenType.IDENTIFIER)
+            return;
+
+        Simbol simbolo = getSimbol(token.getLexema());
+        if (simbolo != null && !(simbolo instanceof SimbolFunction))
+            simbolo.setInitialized(true);
     }
 
     private boolean isAssignable(DataType target, DataType source) {

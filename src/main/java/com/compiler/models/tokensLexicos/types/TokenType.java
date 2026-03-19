@@ -33,7 +33,7 @@ public enum TokenType {
     LPAREN, RPAREN,
     
     // OTROS
-    COMMA, NOT, INC, DEC, ARROW,
+    COMMA, NOT(1), INC, DEC, ARROW,
     
     LIB_ID,
 
