@@ -43,6 +43,32 @@ public class SemanticAnalizer {
             return;
         }
 
+        //Funciones definidas por el lenguaje
+        //hasta la version beta solo es printf y sizeOf
+        List<Parametro> printfParams = new LinkedList<>();
+        printfParams.add(new Parametro("format", DataType.CADENA));
+        symbols.InsertarSimbolo(
+            new SimbolFunction(
+                new Token(0, 0, TokenType.IDENTIFIER, "printf"),
+                DataType.ENTERO,
+                printfParams,
+                true,
+                true
+            )
+        );
+
+        List<Parametro> sizeOfParams = new LinkedList<>();
+        sizeOfParams.add(new Parametro("value", DataType.ENTERO));
+        symbols.InsertarSimbolo(
+            new SimbolFunction(
+                new Token(0, 0, TokenType.IDENTIFIER, "sizeof"),
+                DataType.ENTERO,
+                sizeOfParams,
+                true,
+                true
+            )
+        );
+
         visit(ast.getRoot());
 
         try {
@@ -112,9 +138,39 @@ public class SemanticAnalizer {
         if (node == null) 
             return;
 
-        if (node.getHijosAST().get(1).getProdType() == ProductionType.DECLARACION){
-            if (node.getHijosAST().get(4).getProdType() == ProductionType.BLOQUE) 
-                visit(node.getHijosAST().get(4));
+        symbols.pushScope();
+        try {
+            for (ASTNode h : node.getHijosAST()) {
+                if (h == null)
+                    continue;
+
+                if (h.esTerminal())
+                    continue;
+
+                switch (h.getProdType()) {
+                    case DECLARACION:
+                        handleDeclaracion(h);
+                        break;
+                    case ASIGNACION:
+                        handleAsignacion(h);
+                        break;
+                    case CALCULO:
+                        inferExpressionType(h);
+                        break;
+                    case FOR_INCREMENTO:
+                        for (ASTNode inc : h.getHijosAST())
+                            visit(inc);
+                        break;
+                    case BLOQUE:
+                        visit(h);
+                        break;
+                    default:
+                        visit(h);
+                        break;
+                }
+            }
+        } finally {
+            symbols.popScope();
         }
     }
 
@@ -401,6 +457,8 @@ public class SemanticAnalizer {
             Token tokenParamId = h.getHijosAST().get(1).getToken();
 
             DataType paramType = DataType.fromToken(tokenParamType);
+            if (isArrayDecl(h))
+                paramType = paramType.toArray();
             String paramName = tokenParamId.getLexema();
 
             params.add(new Parametro(paramName, paramType));
@@ -473,11 +531,15 @@ public class SemanticAnalizer {
     }
 
     private DataType inferExpressionType(ASTNode node) {
+        return inferExpressionType(node, false);
+    }
+
+    private DataType inferExpressionType(ASTNode node, boolean allowArrayReference) {
         if (node == null)
             return null;
 
         if (node.getProdType() == ProductionType.CALCULO && !node.getHijosAST().isEmpty())
-            return inferExpressionType(node.getHijosAST().get(0));
+            return inferExpressionType(node.getHijosAST().get(0), allowArrayReference);
 
         if (node.getProdType() == ProductionType.LLAMADA)
             return inferCallType(node);
@@ -514,8 +576,10 @@ public class SemanticAnalizer {
                     return null;
                 }
                 if (isArrayType(simbolo.getDataType())) {
-                    agregarError(token, "Uso invalido de arreglo sin indice");
-                    return null;
+                    if (!allowArrayReference) {
+                        agregarError(token, "Uso invalido de arreglo sin indice");
+                        return null;
+                    }
                 }
                 return simbolo.getDataType();
             default:
@@ -524,14 +588,14 @@ public class SemanticAnalizer {
 
         if (t.esComparador() || t == TokenType.LAND || t == TokenType.LOR || t == TokenType.NOT) {
             for (ASTNode h : node.getHijosAST())
-                inferExpressionType(h);
+                inferExpressionType(h, allowArrayReference);
             return DataType.BOOLEANO;
         }
 
         if (t == TokenType.UNARY_MINUS || t == TokenType.UNARY_PLUS) {
             if (node.getHijosAST().isEmpty())
                 return null;
-            DataType opType = inferExpressionType(node.getHijosAST().get(0));
+            DataType opType = inferExpressionType(node.getHijosAST().get(0), allowArrayReference);
             if (opType != null && !isNumericType(opType)) {
                 agregarError(token, "Operador unario requiere tipo numerico");
                 return null;
@@ -545,14 +609,14 @@ public class SemanticAnalizer {
         if (t == TokenType.UNARY_ASTERISK) {
             if (node.getHijosAST().isEmpty())
                 return null;
-            return inferExpressionType(node.getHijosAST().get(0));
+            return inferExpressionType(node.getHijosAST().get(0), allowArrayReference);
         }
 
         if (t.esOperador()) {
             if (node.getHijosAST().size() < 2)
                 return null;
-            DataType left = inferExpressionType(node.getHijosAST().get(0));
-            DataType right = inferExpressionType(node.getHijosAST().get(1));
+            DataType left = inferExpressionType(node.getHijosAST().get(0), allowArrayReference);
+            DataType right = inferExpressionType(node.getHijosAST().get(1), allowArrayReference);
 
             if (left == null || right == null)
                 return null;
@@ -590,6 +654,7 @@ public class SemanticAnalizer {
 
         SimbolFunction func = (SimbolFunction) simbolo;
         List<Parametro> params = func.getParams();
+        String functionName = idToken.getLexema();
 
         List<ASTNode> args = new LinkedList<>();
         if (callNode.getHijosAST().size() > 1) {
@@ -599,12 +664,20 @@ public class SemanticAnalizer {
             }
         }
 
+        if ("printf".equals(functionName)) {
+            return validatePrintfCall(idToken, args, func);
+        }
+
+        if ("sizeof".equals(functionName)) {
+            return validateSizeOfCall(idToken, args, func);
+        }
+
         if (params.size() != args.size()) {
             agregarError(idToken, "Numero de argumentos invalido en llamada a '" + idToken.getLexema() + "', se esperaban " + params.size() + " pero se obtuvieron " + args.size());
         } else {
             for (int i = 0; i < params.size(); i++) {
                 DataType expected = params.get(i).getTipo();
-                DataType actual = inferExpressionType(args.get(i));
+                DataType actual = inferArgumentType(args.get(i));
 
                 if (actual != null && !isAssignable(expected, actual)) 
                     agregarError(idToken, "Tipo de argumento incompatible en llamada a '" + idToken.getLexema() + "'" + ", se esperaba " + expected.name() + ", pero se obtuvo " + actual.name());
@@ -612,6 +685,51 @@ public class SemanticAnalizer {
         }
 
         return func.getDataType();
+    }
+
+    private DataType validatePrintfCall(Token idToken, List<ASTNode> args, SimbolFunction func) {
+        if (args.isEmpty()) {
+            agregarError(idToken, "Numero de argumentos invalido en llamada a 'printf', se esperaban al menos 1 pero se obtuvieron 0");
+            return func.getDataType();
+        }
+
+        DataType formatType = inferArgumentType(args.get(0));
+        if (formatType != null && formatType != DataType.CADENA) {
+            agregarError(idToken, "Tipo de argumento incompatible en llamada a 'printf', se esperaba CADENA, pero se obtuvo " + formatType.name());
+        }
+
+        for (int i = 1; i < args.size(); i++)
+            inferArgumentType(args.get(i));
+
+        return func.getDataType();
+    }
+
+    private DataType validateSizeOfCall(Token idToken, List<ASTNode> args, SimbolFunction func) {
+        if (args.size() != 1) {
+            agregarError(idToken, "Numero de argumentos invalido en llamada a 'sizeof', se esperaban 1 pero se obtuvieron " + args.size());
+            return func.getDataType();
+        }
+
+        ASTNode arg = args.get(0);
+        if (arg != null && arg.getToken() != null && arg.getToken().getTokenType() == TokenType.IDENTIFIER) {
+            Simbol simbolo = getSimbol(arg.getToken().getLexema());
+            if (simbolo == null) {
+                agregarError(arg.getToken(), "Variable '" + arg.getToken().getLexema() + "' no declarada");
+                return func.getDataType();
+            }
+            if (!(simbolo instanceof SimbolFunction))
+                return func.getDataType();
+        }
+
+        inferArgumentType(arg);
+        return func.getDataType();
+    }
+
+    private DataType inferArgumentType(ASTNode node) {
+        if (node == null)
+            return null;
+
+        return inferExpressionType(node, true);
     }
 
     private Simbol getSimbol(String lexema) {

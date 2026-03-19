@@ -3,6 +3,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "AppSemantico",
+            "request": "launch",
+            "mainClass": "analisisLexico.AppSemantico",
+            "projectName": "MOVAX"
+        },
+        {
+            "type": "java",
             "name": "AppScanner",
             "request": "launch",
             "mainClass": "analisisLexico.AppScanner",

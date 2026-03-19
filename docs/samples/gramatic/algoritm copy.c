@@ -7,7 +7,9 @@ int getNumber();
 
 int main(){
     
-    int a = true + 4;
+    printf("Hello");
+
+    int a = 3;
 
     printf("%d", a);
 

@@ -36,6 +36,7 @@ public class Scanner {
             Map.entry("goto", TokenType.GOTO),
             Map.entry("if", TokenType.IF),
             Map.entry("int", TokenType.INT),
+            Map.entry("bool", TokenType.BOOL),
             Map.entry("long", TokenType.LONG),
             Map.entry("register", TokenType.REGISTER),
             Map.entry("return", TokenType.RETURN),

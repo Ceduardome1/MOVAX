@@ -136,7 +136,8 @@ public class Parser {
             t == TokenType.DOUBLE ||
             t == TokenType.FLOAT  ||
             t == TokenType.LONG   ||
-            t == TokenType.SHORT;
+            t == TokenType.SHORT  ||
+            t == TokenType.BOOL;
     }
 
     private boolean esTipo(TokenType t) {
@@ -146,7 +147,8 @@ public class Parser {
             t == TokenType.DOUBLE ||
             t == TokenType.FLOAT  ||
             t == TokenType.LONG   ||
-            t == TokenType.SHORT;
+            t == TokenType.SHORT  ||
+            t == TokenType.BOOL;
     }
 
     private boolean esOperando(TokenType t) {
