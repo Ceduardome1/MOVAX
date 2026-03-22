@@ -33,7 +33,7 @@ public class SemanticAnalizer {
 
     public SemanticAnalizer(ProgramService programa) {
         this.programa = programa;
-        this.groupingService = new GroupingService();
+        this.groupingService = new GroupingService( programa );
     }
 
     public void analyze() throws CompilException {
@@ -93,7 +93,7 @@ public class SemanticAnalizer {
             return;
         }
 
-        groupingService.agregarToken( node.getToken() );
+        groupingService.evaluarToken( node );
 
         switch ( node.getProdType() ) {
 
@@ -105,12 +105,8 @@ public class SemanticAnalizer {
                 handleBloque(node);
                 break;
 
-            case FUNCION:
+            case FUNCION: PARAMS:// params se procesan en FUNCION
                 handleFuncion(node);
-                break;
-
-            case PARAMS:
-                // params se procesan en FUNCION
                 break;
 
             case DECLARACION:

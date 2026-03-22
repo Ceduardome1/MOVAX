@@ -3,6 +3,7 @@ package com.compiler.engine.services;
 import com.compiler.engine.models.NodoParseTree;
 import com.compiler.models.AST;
 import com.compiler.models.Automata;
+import com.compiler.models.Bloque;
 import com.compiler.models.tokensLexicos.TokenError;
 import com.compiler.engine.models.exceptions.CompilException;
 import com.compiler.models.Programa;
@@ -63,5 +64,9 @@ public class ProgramService {
 
     public AST getAst() {
         return programa.getAst();
+    }
+
+    public void agregarInstrucciones(Bloque bloqueRoot) {
+        programa.agregarInstrucciones(bloqueRoot);
     }
 }

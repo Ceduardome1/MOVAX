@@ -1,41 +1,29 @@
 //Estructura para representar el agrupamiento de instrucciones.
 package com.compiler.models;
 
-import com.compiler.models.tokensLexicos.Expresion;
+import com.core.dsa.ListaDoble;
 
-import java.util.LinkedList;
-import java.util.List;
+public class Bloque {
 
-public class Bloque<Id> {
+    private final ListaDoble< Expresion > instrucciones;
+    private Bloque bloquePadre;
 
-    private final Id id;
-    private final List< Expresion > instrucciones;
-    private Bloque sigNivel;
-
-    public Bloque( Id id ) {
-        instrucciones = new LinkedList<>();
-        this.id = id;
-        sigNivel = null;
+    public Bloque() {
+        instrucciones = new ListaDoble< Expresion >();
+        bloquePadre = null;
     }
 
-    public Id getId() {
-        return id;
+    public void setBloquePadre( Bloque bloquePadre ) {
+        this.bloquePadre = bloquePadre;
     }
-
-    public List<Expresion> getInstrucciones() {
+    public ListaDoble<Expresion> getInstrucciones() {
         return instrucciones;
     }
-
     public void agregarInstruccion( Expresion instruccion ) {
-        instrucciones.add( instruccion );
+        instrucciones.MeterFin( instruccion );
     }
 
-    public Bloque getSigNivel() {
-        return sigNivel;
+    public Bloque getBloquePadre() {
+        return bloquePadre;
     }
-
-    public void setSigNivel( Bloque sigNivel ) {
-        this.sigNivel = sigNivel;
-    }
-
 }

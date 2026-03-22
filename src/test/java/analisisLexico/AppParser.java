@@ -19,7 +19,13 @@ public class AppParser {
             int main(){
                 int Arr1[] = {2,1,3,0,5,4,9,3};
                 int length = sizeof(Arr1) / sizeof(Arr1[0]);
-
+                
+                
+                Arr1[0] = 5;
+                int a;
+                a = 5;
+                a = a + 8;
+                
                 printf("\nBUBBLESORT\n\n");
                 
                 for (int i = 0; i < length; i++) 

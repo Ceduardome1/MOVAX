@@ -2,10 +2,7 @@
 package com.compiler.models;
 
 import com.compiler.engine.models.NodoParseTree;
-import com.compiler.engine.models.exceptions.CompilException;
 import com.core.dsa.ListaDoble;
-
-import java.util.List;
 
 public class Programa {
 
@@ -65,6 +62,10 @@ public class Programa {
         parseTree = null;
         ast = null;
         regex.limpiar();
+    }
+
+    public void agregarInstrucciones(Bloque bloqueRoot ) {
+        instrucciones = bloqueRoot;
     }
 
 }
