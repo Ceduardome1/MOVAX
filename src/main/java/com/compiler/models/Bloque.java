@@ -1,14 +1,17 @@
 //Estructura para representar el agrupamiento de instrucciones.
 package com.compiler.models;
 
+import com.compiler.models.tokensIntermedios.Etiqueta;
 import com.core.dsa.ListaDoble;
 
 public class Bloque {
 
     private final ListaDoble< Expresion > instrucciones;
+    private final Etiqueta etiqueta;
     private Bloque bloquePadre;
 
-    public Bloque() {
+    public Bloque( Etiqueta etiqueta ) {
+        this.etiqueta = etiqueta;
         instrucciones = new ListaDoble< Expresion >();
         bloquePadre = null;
     }

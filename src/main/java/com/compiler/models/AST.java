@@ -5,7 +5,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import com.compiler.engine.models.NodoParseTree;
-import com.compiler.engine.models.ProductionType;
+import com.compiler.models.tokensLexicos.types.ProductionType;
 import com.compiler.models.tokensLexicos.types.TokenType;
 
 public class AST {

@@ -1,4 +1,4 @@
-package com.compiler.engine.models;
+package com.compiler.models.tokensLexicos;
 
 import com.compiler.models.tokensLexicos.types.DataType;
 

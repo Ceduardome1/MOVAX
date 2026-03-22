@@ -2,7 +2,6 @@ package com.compiler.models.tokensLexicos;
 
 import java.util.List;
 
-import com.compiler.engine.models.Parametro;
 import com.compiler.models.Bloque;
 import com.compiler.models.tokensLexicos.types.DataType;
 

@@ -1,4 +1,4 @@
-package com.compiler.engine.models;
+package com.compiler.models.tokensLexicos.types;
 
 public enum ProductionType {
     FUNCION, PROGRAMA, PARAMS, PARAM, CALCULO, BLOQUE, IF, FOR, WHILE, INSTRUCCION, LISTA_INSTRUCCION,

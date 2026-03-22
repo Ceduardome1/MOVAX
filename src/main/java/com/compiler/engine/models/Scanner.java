@@ -153,16 +153,10 @@ public class Scanner {
         agregarToken(error);
     }
 
-    private void agregarSimbolo(TokenType tipo, DataType dataType) {
-        agregarToken( new Simbol(
-                new Token( lineaIn, columnaIn, tipo, lexema.toString()), dataType)
-        );
-    }
-
-    private void agregarValor(TokenType tipo, DataType dataType, FormatType formatType) {
+    private void agregarValor(TokenType tipo, DataType dataType, FormatType formatType, int tamaño ) {
         agregarToken( new TokenValor(
-                        new Token( lineaIn, columnaIn, tipo, lexema.toString())
-                        , dataType, formatType
+                        new Token( lineaIn, columnaIn, tipo, lexema.toString() )
+                        , dataType, formatType, tamaño
                 )
         );
     }
@@ -445,7 +439,7 @@ public class Scanner {
 
                 if (lexema.length() <= 2)
                     agregarError("Numero binario inválido", TokenType.NUMBER);
-                else agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.BINARIO);
+                else agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.BINARIO, 4);
 
                 return true;
             }
@@ -466,7 +460,7 @@ public class Scanner {
 
                 if (lexema.length() <= 2)
                     agregarError("Numero hexadecimal inválido", TokenType.NUMBER);
-                else agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.HEX);
+                else agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.HEX, 4);
 
                 return true;
             }
@@ -483,7 +477,7 @@ public class Scanner {
                 sigCar();
             }
 
-            agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.OCTAL);
+            agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.OCTAL, 4);
             return true;
         }
 
@@ -523,9 +517,9 @@ public class Scanner {
                 agregarError("ERROR: Número inválido (" + numero + ")\n", TokenType.NUMBER);
             } else {
                 if (esFloat)
-                    agregarValor( TokenType.NUMBER, DataType.REAL, FormatType.DECIMAL );
+                    agregarValor( TokenType.NUMBER, DataType.REAL, FormatType.DECIMAL, 4 );
                 else
-                    agregarValor( TokenType.NUMBER, DataType.ENTERO, FormatType.DECIMAL );
+                    agregarValor( TokenType.NUMBER, DataType.ENTERO, FormatType.DECIMAL, 4 );
             }
 
             return true;

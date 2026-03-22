@@ -1,6 +1,6 @@
 // Equivalencia de expresion de alto nivel a representacion intermedia
 package com.compiler.models;
-import com.compiler.models.tokensIntermedios.TokenRI;
+import com.compiler.models.tokensIntermedios.TokenIR;
 import com.compiler.models.tokensLexicos.Token;
 import com.compiler.models.tokensLexicos.types.ExpresionType;
 
@@ -9,27 +9,27 @@ import java.util.List;
 
 public class Expresion {
 
-    private final ExpresionType type;
+    private ExpresionType contexto;
     private final List<Token> tokens;
-    private final List<TokenRI> tokensRI;
-    private  Expresion expresionPadre, expresionAnidada;
+    private final List<TokenIR> tokensRI;
+    private  Expresion expresionPadre, subExpresion;
     private Bloque bloqueAnidado;
 
-    public Expresion( ExpresionType type ) {
-        this.type = type;
+    public Expresion( ExpresionType contexto ) {
+        this.contexto = contexto;
         this.tokens = new LinkedList<>();
         this.tokensRI = new LinkedList<>();
-        expresionAnidada = expresionPadre = null;
+        subExpresion = expresionPadre = null;
         bloqueAnidado = null;
     }
 
-    public ExpresionType getType() {
-        return type;
+    public ExpresionType getContexto() {
+        return contexto;
     }
     public List<Token> getTokens() {
         return tokens;
     }
-    public List<TokenRI> getTokensRI() {
+    public List<TokenIR> getTokensRI() {
         return tokensRI;
     }
 
@@ -37,7 +37,7 @@ public class Expresion {
         tokens.add(token);
     }
 
-    public void addTokensRI( TokenRI tokensRI ) {
+    public void addTokensRI( TokenIR tokensRI ) {
         this.tokensRI.add(tokensRI);
     }
 
@@ -45,16 +45,20 @@ public class Expresion {
         this.expresionPadre = expresionAct;
     }
 
-    public void setExpresionAnidada(Expresion expresionAnidada) {
-        this.expresionAnidada = expresionAnidada;
+    public void setSubExpresion(Expresion expresionAnidada) {
+        this.subExpresion = expresionAnidada;
         expresionAnidada.setExpresionPadre(this);
+    }
+
+    public void setContexto(ExpresionType tipo) {
+        this.contexto = tipo;
     }
 
     public Expresion getExpresionPadre() {
         return expresionPadre;
     }
 
-    public Expresion getExpresionAnidada() {
-        return expresionAnidada;
+    public Expresion getSubExpresion() {
+        return subExpresion;
     }
 }

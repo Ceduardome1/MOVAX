@@ -1,4 +1,4 @@
-package com.compiler.models.tokensIntermedios;
+package com.compiler.models.tokensIntermedios.bin;
 
 import java.util.HashMap;
 

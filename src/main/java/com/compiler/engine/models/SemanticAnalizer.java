@@ -11,10 +11,12 @@ import com.compiler.engine.services.ProgramService;
 import com.compiler.models.AST;
 import com.compiler.models.ASTNode;
 import com.compiler.models.TablaSimbolos;
+import com.compiler.models.tokensLexicos.Parametro;
 import com.compiler.models.tokensLexicos.Simbol;
 import com.compiler.models.tokensLexicos.SimbolFunction;
 import com.compiler.models.tokensLexicos.Token;
 import com.compiler.models.tokensLexicos.types.DataType;
+import com.compiler.models.tokensLexicos.types.ProductionType;
 import com.compiler.models.tokensLexicos.types.TokenType;
 
 public class SemanticAnalizer {
@@ -85,15 +87,15 @@ public class SemanticAnalizer {
         if (node == null)
             return;
 
-        if (node.esDespreciableParaAST()) 
-            return;
-
         if (node.getProdType() == null) {
             handleTerminalNode(node);
             return;
         }
 
         groupingService.evaluarToken( node );
+
+        if (node.esDespreciableParaAST()) 
+            return;
 
         switch ( node.getProdType() ) {
 
@@ -537,7 +539,7 @@ public class SemanticAnalizer {
                         continue;
                     }
 
-                    Simbol paramSymbol = new Simbol(tokenParamId, paramType);
+                    Simbol paramSymbol = new Simbol(tokenParamId, paramType, Simbol.getTamaño(paramType) );
                     paramSymbol.setInitialized(true);
                     symbols.InsertarSimbolo(paramSymbol);
                 }
@@ -581,7 +583,7 @@ public class SemanticAnalizer {
             return;
         }
 
-        symbols.InsertarSimbolo(new Simbol(tokenVarId, varType));
+        symbols.InsertarSimbolo(new Simbol(tokenVarId, varType, Simbol.getTamaño(varType)));
 
         // Validar inicializacion si existe (declaracion con asignacion)
         for (ASTNode h : node.getHijosAST()) {

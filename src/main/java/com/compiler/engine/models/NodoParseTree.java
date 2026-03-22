@@ -4,11 +4,12 @@ import java.util.LinkedList;
 import java.util.List;
 
 import com.compiler.models.tokensLexicos.Token;
+import com.compiler.models.tokensLexicos.types.ProductionType;
 
 public class NodoParseTree {
 
     private ProductionType prodType;
-    private Token token = null;
+    private Token token;
     private List<NodoParseTree> hijos;
 
     public NodoParseTree( ProductionType prodType, Token token ) {

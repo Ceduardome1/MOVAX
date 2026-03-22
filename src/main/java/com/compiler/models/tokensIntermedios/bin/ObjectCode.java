@@ -22,7 +22,7 @@
  * En la segunda pasada cuando encuentre un CALL ya podrá hacer referencia a la dirección de código y 
  * calcular el salto relativo.
  */
-package com.compiler.models.tokensIntermedios;
+package com.compiler.models.tokensIntermedios.bin;
 
 import javax.swing.JTextArea;
 
