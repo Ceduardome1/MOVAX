@@ -9,7 +9,7 @@ import java.util.List;
 public class Bloque<Id> {
 
     private final Id id;
-    private final List<Expresion> instrucciones;
+    private final List< Expresion > instrucciones;
     private Bloque sigNivel;
 
     public Bloque( Id id ) {

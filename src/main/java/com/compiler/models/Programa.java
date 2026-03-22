@@ -59,4 +59,12 @@ public class Programa {
         regex.MeterFin( automata );
     }
 
+    public void reset() {
+        instrucciones = null;
+        simbolos = null;
+        parseTree = null;
+        ast = null;
+        regex.limpiar();
+    }
+
 }

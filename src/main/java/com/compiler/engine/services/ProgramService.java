@@ -39,6 +39,8 @@ public class ProgramService {
 
     public void reset() {
         tokens.clear();
+        programa.reset();
+        exception = null;
     }
 
      public void setException(CompilException exception) {

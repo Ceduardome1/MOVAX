@@ -11,21 +11,20 @@ public class Expresion {
     private final ExpresionType type;
     private final List<Token> tokens;
     private final List<TokenRI> tokensRI;
+    private  Expresion expresionAnidada;
 
     public Expresion( ExpresionType type ) {
         this.type = type;
         this.tokens = new LinkedList<>();
         this.tokensRI = new LinkedList<>();
+        expresionAnidada = null;
     }
-
     public ExpresionType getType() {
         return type;
     }
-
     public List<Token> getTokens() {
         return tokens;
     }
-
     public List<TokenRI> getTokensRI() {
         return tokensRI;
     }

@@ -53,8 +53,8 @@ public class AppSemantico {
                 System.out.println(arbol);
                 System.out.println(separador);
 
-                AST  ast = programService.getAst();
-                System.out.println(ast);
+                AST ast = programService.getAst();
+                System.out.println(ast.getRoot().imprimirArbol());
                 System.out.println(separador);
 
             } catch ( CompilException cE) {

@@ -1,16 +1,18 @@
 package com.compiler.models.tokensLexicos;
 
-import java.util.LinkedList;
 import java.util.List;
 
 import com.compiler.engine.models.Parametro;
+import com.compiler.models.Bloque;
 import com.compiler.models.tokensLexicos.types.DataType;
 
 public class SimbolFunction extends Simbol {
 
-    private List<Parametro> params = new LinkedList<>();
+    private List<Parametro> params;
     private boolean declared;
     private boolean defined;
+
+    private Bloque  bloque;
 
     public SimbolFunction(Token token, DataType dataType, List<Parametro> params) {
         this(token, dataType, params, true, true);
@@ -21,6 +23,15 @@ public class SimbolFunction extends Simbol {
         this.params = params;
         this.declared = declared;
         this.defined = defined;
+        this.bloque = bloque;
+    }
+
+    public void setBloque(Bloque bloque) {
+        this.bloque = bloque;
+    }
+
+    public Bloque getBloque() {
+        return bloque;
     }
 
     public List<Parametro> getParams() {

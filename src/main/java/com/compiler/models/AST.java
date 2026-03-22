@@ -1,4 +1,4 @@
-﻿//Arbol Sintactico Abstracto Resumido
+//Arbol Sintactico Abstracto Resumido
 package com.compiler.models;
 
 import java.util.LinkedList;
@@ -61,7 +61,7 @@ public class AST {
             }
         }
 
-        // Manejo especial para declaraciones con inicializaciÃ³n
+        // Manejo especial para declaraciones con inicializacion
         if (n.getProdType() == ProductionType.DECLARACION) {
             ASTNode initNode = null;
             for (ASTNode h : hijos) {

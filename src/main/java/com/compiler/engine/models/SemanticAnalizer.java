@@ -6,6 +6,7 @@ import java.util.Stack;
 
 import com.compiler.engine.models.exceptions.CompilException;
 import com.compiler.engine.models.exceptions.CompilExceptionType;
+import com.compiler.engine.services.GroupingService;
 import com.compiler.engine.services.ProgramService;
 import com.compiler.models.AST;
 import com.compiler.models.ASTNode;
@@ -17,9 +18,12 @@ import com.compiler.models.tokensLexicos.types.DataType;
 import com.compiler.models.tokensLexicos.types.TokenType;
 
 public class SemanticAnalizer {
+
     private TablaSimbolos symbols = new TablaSimbolos();
     private AST ast;
     private final ProgramService programa;
+    private final GroupingService groupingService;
+
 
     private DataType currentFunctionReturn;
     private Token currentFunctionNameToken;
@@ -29,20 +33,20 @@ public class SemanticAnalizer {
 
     public SemanticAnalizer(ProgramService programa) {
         this.programa = programa;
+        this.groupingService = new GroupingService();
     }
 
-    public void analyze() {
-        NodoParseTree arbolSintactico = programa.getArbolSintactico();
-        this.ast = new AST(arbolSintactico);
+    public void analyze() throws CompilException {
 
-        if (ast.getRoot() != null) {
-            System.out.println(ast.getRoot().imprimirArbol());
-        } else {
-            programa.setException(new CompilException(CompilExceptionType.SEMANTICO));
-            Token dummy = new Token(0, 0, null, "<ast-vacio>");
-            agregarError(dummy, "AST vacío: no hay nodos significativos para analizar.");
-            return;
-        }
+        NodoParseTree arbolSintactico = programa.getArbolSintactico();
+        this.ast = new AST( arbolSintactico );
+
+            if (ast.getRoot() == null) {
+                programa.setException(new CompilException(CompilExceptionType.SEMANTICO));
+                Token dummy = new Token(0, 0, null, "<ast-vacio>");
+                agregarError(dummy, "AST vacío: no hay nodos significativos para analizar.");
+                return;
+            }
 
         //Funciones definidas por el lenguaje
         //hasta la version beta solo es printf y sizeOf
@@ -70,17 +74,14 @@ public class SemanticAnalizer {
             )
         );
 
-        visit(ast.getRoot());
+        visit( ast.getRoot() );
 
-        try {
-            this.programa.lanzarErrores();
-        } catch (CompilException e) {
-            e.printStackTrace();
-        }
+        this.programa.lanzarErrores();
 
     }
 
     private void visit(ASTNode node) {
+
         if (node == null)
             return;
 
@@ -91,8 +92,10 @@ public class SemanticAnalizer {
             handleTerminalNode(node);
             return;
         }
-        
-        switch (node.getProdType()) {
+
+        groupingService.agregarToken( node.getToken() );
+
+        switch ( node.getProdType() ) {
 
             case PROGRAMA:
                 handlePrograma(node);
@@ -160,7 +163,7 @@ public class SemanticAnalizer {
         ASTNode conditionNode = findConditionNode(node);
 
         loopDepth++;
-        try {
+
             for (ASTNode h : node.getHijosAST()) {
                 if (h == null)
                     continue;
@@ -171,9 +174,9 @@ public class SemanticAnalizer {
 
                 visit(h);
             }
-        } finally {
-            loopDepth--;
-        }
+
+        loopDepth--;
+
 
         if (conditionNode == null)
             return;
@@ -260,7 +263,7 @@ public class SemanticAnalizer {
 
         symbols.pushScope();
         loopDepth++;
-        try {
+
             for (ASTNode h : node.getHijosAST()) {
                 if (h == null)
                     continue;
@@ -290,10 +293,8 @@ public class SemanticAnalizer {
                         break;
                 }
             }
-        } finally {
-            loopDepth--;
-            symbols.popScope();
-        }
+        loopDepth--;
+        symbols.popScope();
     }
 
     private void handleTerminalNode(ASTNode node) {

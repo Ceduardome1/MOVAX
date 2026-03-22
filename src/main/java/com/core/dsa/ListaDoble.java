@@ -113,4 +113,8 @@ public class ListaDoble < Dato > {
 		return dato;
 	}
 
+    public void limpiar() {
+			inicio = fin = null;
+			reiniciarRecorrido();
+    }
 }
