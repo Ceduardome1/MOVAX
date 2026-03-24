@@ -9,10 +9,11 @@ package com.core.reglasNegocio;
 public class Arquitectura {
 
     // ========== CONSTANTES (no cambian) ==========
-    public static final byte SEG_TAM_BYTES = 16;
     public static final byte N_SEGMENTOS = 3;
+    public static final byte limRegs = 8;
 
     // ========== VARIABLES (pueden cambiar en runtime) ==========
+    private static byte tamDirsBytes = 2;
     private static byte nRegsGen = 4;
     private static byte nRegsIx = 2;
     private static byte regTamBytes = 4;
@@ -29,6 +30,8 @@ public class Arquitectura {
     public static int getRegTamBytes() {
         return regTamBytes;
     }
+
+    public static byte getTamDirsBytes() { return tamDirsBytes;}
 
     // Setters
     public static void setNRegsGen(byte value) {
@@ -48,6 +51,7 @@ public class Arquitectura {
         nRegsGen = 10;
         nRegsIx = 2;
         regTamBytes = 4;
+        tamDirsBytes = 2;
     }
 
 }

@@ -8,14 +8,15 @@ import com.compiler.engine.models.exceptions.CompilException;
 import com.compiler.engine.models.exceptions.CompilExceptionType;
 import com.compiler.engine.services.GroupingService;
 import com.compiler.engine.services.ProgramService;
-import com.compiler.models.AST;
-import com.compiler.models.ASTNode;
-import com.compiler.models.TablaSimbolos;
+import com.interaction.graficable.AST;
+import com.interaction.graficable.ASTNode;
+import com.interaction.graficable.NodoParseTree;
+import com.vm.interfaces.TablaSimbolos;
 import com.compiler.models.tokensLexicos.Parametro;
 import com.compiler.models.tokensLexicos.Simbol;
 import com.compiler.models.tokensLexicos.SimbolFunction;
 import com.compiler.models.tokensLexicos.Token;
-import com.compiler.models.tokensLexicos.types.DataType;
+import com.interaction.contextual.types.DataType;
 import com.compiler.models.tokensLexicos.types.ProductionType;
 import com.compiler.models.tokensLexicos.types.TokenType;
 
@@ -539,7 +540,7 @@ public class SemanticAnalizer {
                         continue;
                     }
 
-                    Simbol paramSymbol = new Simbol(tokenParamId, paramType, Simbol.getTamaño(paramType) );
+                    Simbol paramSymbol = new Simbol( tokenParamId, paramType );
                     paramSymbol.setInitialized(true);
                     symbols.InsertarSimbolo(paramSymbol);
                 }
@@ -583,7 +584,7 @@ public class SemanticAnalizer {
             return;
         }
 
-        symbols.InsertarSimbolo(new Simbol(tokenVarId, varType, Simbol.getTamaño(varType)));
+        symbols.InsertarSimbolo(new Simbol(tokenVarId, varType ));
 
         // Validar inicializacion si existe (declaracion con asignacion)
         for (ASTNode h : node.getHijosAST()) {

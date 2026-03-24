@@ -1,7 +1,5 @@
 package com.core.dsa;
 
-import com.compiler.models.Estado;
-
 public class ListaDoble < Dato > {
 
 		private NodoDoble<Dato> inicio;

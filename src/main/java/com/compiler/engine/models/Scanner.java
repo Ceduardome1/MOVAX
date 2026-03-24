@@ -7,10 +7,9 @@ import com.compiler.engine.services.ProgramService;
 import com.compiler.models.tokensLexicos.Token;
 import com.compiler.models.tokensLexicos.TokenError;
 import com.compiler.models.tokensLexicos.TokenValor;
-import com.compiler.models.tokensLexicos.types.DataType;
+import com.interaction.contextual.types.DataType;
 import com.compiler.models.tokensLexicos.types.EstadoType;
-import com.compiler.models.tokensLexicos.types.FormatType;
-import com.compiler.models.tokensLexicos.Simbol;
+import com.interaction.contextual.types.FormatType;
 import com.compiler.models.tokensLexicos.types.TokenType;
 
 import java.util.Map;
@@ -153,10 +152,10 @@ public class Scanner {
         agregarToken(error);
     }
 
-    private void agregarValor(TokenType tipo, DataType dataType, FormatType formatType, int tamaño ) {
+    private void agregarValor(TokenType tipo, DataType dataType, FormatType formatType ) {
         agregarToken( new TokenValor(
                         new Token( lineaIn, columnaIn, tipo, lexema.toString() )
-                        , dataType, formatType, tamaño
+                        , dataType, formatType
                 )
         );
     }
@@ -439,7 +438,7 @@ public class Scanner {
 
                 if (lexema.length() <= 2)
                     agregarError("Numero binario inválido", TokenType.NUMBER);
-                else agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.BINARIO, 4);
+                else agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.BINARIO );
 
                 return true;
             }
@@ -460,7 +459,7 @@ public class Scanner {
 
                 if (lexema.length() <= 2)
                     agregarError("Numero hexadecimal inválido", TokenType.NUMBER);
-                else agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.HEX, 4);
+                else agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.HEX );
 
                 return true;
             }
@@ -477,7 +476,7 @@ public class Scanner {
                 sigCar();
             }
 
-            agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.OCTAL, 4);
+            agregarValor(TokenType.NUMBER, DataType.ENTERO, FormatType.OCTAL );
             return true;
         }
 
@@ -517,9 +516,9 @@ public class Scanner {
                 agregarError("ERROR: Número inválido (" + numero + ")\n", TokenType.NUMBER);
             } else {
                 if (esFloat)
-                    agregarValor( TokenType.NUMBER, DataType.REAL, FormatType.DECIMAL, 4 );
+                    agregarValor( TokenType.NUMBER, DataType.REAL, FormatType.DECIMAL );
                 else
-                    agregarValor( TokenType.NUMBER, DataType.ENTERO, FormatType.DECIMAL, 4 );
+                    agregarValor( TokenType.NUMBER, DataType.ENTERO, FormatType.DECIMAL );
             }
 
             return true;

@@ -1,6 +1,6 @@
 package com.compiler.models.tokensLexicos;
 
-import com.compiler.models.tokensLexicos.types.DataType;
+import com.interaction.contextual.types.DataType;
 
 public class Parametro {
 

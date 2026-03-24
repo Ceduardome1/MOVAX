@@ -2,8 +2,8 @@ package com.compiler.models.tokensLexicos;
 
 import java.util.List;
 
-import com.compiler.models.Bloque;
-import com.compiler.models.tokensLexicos.types.DataType;
+import com.interaction.graficable.Bloque;
+import com.interaction.contextual.types.DataType;
 
 public class SimbolFunction extends Simbol {
 

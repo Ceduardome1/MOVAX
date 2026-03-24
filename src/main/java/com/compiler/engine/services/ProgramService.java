@@ -1,14 +1,14 @@
 package com.compiler.engine.services;
 
-import com.compiler.engine.models.NodoParseTree;
-import com.compiler.models.AST;
-import com.compiler.models.Automata;
-import com.compiler.models.Bloque;
+import com.interaction.graficable.NodoParseTree;
+import com.interaction.graficable.AST;
+import com.interaction.graficable.Automata;
+import com.interaction.graficable.Bloque;
 import com.compiler.models.tokensLexicos.TokenError;
 import com.compiler.engine.models.exceptions.CompilException;
-import com.compiler.models.Programa;
+import com.interaction.graficable.Programa;
 import com.compiler.models.tokensLexicos.Token;
-import com.vm.logic.data.Segmento;
+import com.vm.interfaces.Segmento;
 
 import java.util.LinkedList;
 import java.util.List;

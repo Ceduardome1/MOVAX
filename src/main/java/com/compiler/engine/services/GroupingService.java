@@ -1,54 +1,123 @@
 package com.compiler.engine.services;
 
-import com.compiler.models.ASTNode;
-import com.compiler.models.Bloque;
-import com.compiler.models.Expresion;
-import com.compiler.models.tokensIntermedios.types.EtiqType;
+import com.interaction.graficable.ASTNode;
+import com.interaction.graficable.Bloque;
+import com.compiler.models.traduccion.Expresion;
+import com.vm.logic.code.Etiqueta;
+import com.vm.logic.code.types.EtiqType;
 import com.compiler.models.tokensLexicos.Token;
-import com.compiler.models.tokensLexicos.types.ExpresionType;
+import com.interaction.contextual.ExpresionContext;
 import com.compiler.models.tokensLexicos.types.TokenType;
+import com.compiler.models.traduccion.Instruccion;
+import com.compiler.models.traduccion.Operacion;
 
+import java.util.HashMap;
 import java.util.Stack;
 
-/* FORMATO EXPRESIONES:
-*  CONDICION / WHILE: OP.LOGICA + BLOQUE
-*  FOR: INICIO + CONDICION + INCREMENTO + BLOQUE
-*  FUNCION: BLOQUE
-*  DECLARACION: ( ARREGLO, VAR ) + ASIGNACION?
-*  ASIGNACION: ( VAR + CALCULO, INIT_ARREGLO )
-*  CALCULO: OP.ARITMETICA + ACCESO + ACCESO + CALCULO?
-*  ACCESO: VAR | ARREGLO | CALCULO
-*  ARREGLO: VALOR + ACCESO
-*  LLAMADA: FUNCION + ARGUMENTOS?
-*  ARGUMENTOS: CALCULO
+/* FORMATO DE EJECUCION DE OPERACIONES:
+*  IF / WHILE: OP.LOGICA + BLOQUE
+*  FOR: (CALCULO, ASIGNACION, DEC )? + CONDICION + BLOQUE + INCREMENTO_FOR
+*  DECLARACION: ASIGNACION? + ID
+*  ASIGNACION: ( CALCULO + VAR )
+*  INIT_ARREGLO: ID, ARGUMENTOS
+*  ARGUMENTOS: ACCESO + ACCESO?
+*  ACCESO: VAR, ARREGLO, CALCULO
+*  CALCULO: COSTANTE, ( OP.ARITMETICA + ACCESO + ACCESO + CALCULO? )
+*  ARREGLO: CALCULO + ID
+*  LLAMADA: ID + ARGUMENTOS?
 *  FLUJO: CONTINUE, BREAK, RETURN
 * * * */
+
+/*
+EJEMPLO EJECUCION OPERACIONES:
+
+TABLA SIMBOLOS:
+* MAIN -> BLOQUE:
+    DECLARACION, ASIGNACION
+        IF -> BLOQUE: LLAMADA, ASIGNACION
+    LLAMADA, ASIGNACION,
+        BLOQUE:
+            FOR -> BLOQUE: ASIGNACION, LLAMADA, ASIGNACION
+                IF -> BLOQUE: ASIGNACION, LLAMADA
+
+* PROC1 -> BLOQUE: ...
+* PROC2 -> BLOQUE: ...
+*/
+
 
 
 public class GroupingService {
 
     private final ProgramService programa;
-    private Bloque bloqueRoot, bloqueAct;
-    private Expresion expresionAct;
-    private ExpresionType expresionTypeAct;
+    private Bloque bloqueAct;
+    private ExpresionContext contextBloque;
+    private EtiqType etiqContext;
+
+    private Operacion operacionAct;
+    private ExpresionContext contextOperacion;
+
+    private Instruccion expresionAct;
+    private ExpresionContext contextoExpresion;
+
     private Token tokenAct;
     private TokenType tipoAct;
+
     private Stack<Expresion> expresionesSinContexto;
+    private HashMap< ExpresionContext, Instruccion >
+            instrucciones;
 
     public GroupingService( ProgramService programa ) {
         this.programa = programa;
-        expresionesSinContexto = new Stack<Expresion>();
+        instrucciones = new HashMap<>();
+        expresionesSinContexto = new Stack<>();
         inicializar();
     }
 
     public void inicializar() {
-        expresionAct = null;
-        bloqueRoot = bloqueAct = null;
-        expresionesSinContexto.clear();
         EtiqType.reiniciar();
     }
 
-    //PRINCIPAL:
+    //RUTINAS:
+    private void nuevoBloque(){
+        Bloque nuevo = new Bloque( new Etiqueta( etiqContext ), contextBloque );
+            if( bloqueAct != null ){ //ANIDAR
+                nuevo.setSuperior( bloqueAct );
+                expresionAct = bloqueAct;
+                nuevaExpresion( contextBloque );
+            }
+        bloqueAct = nuevo;
+        contextBloque = ExpresionContext.BLOQUE_GENERICO;
+        etiqContext = EtiqType.GENERICA;
+    }
+
+    private void finBloque() {
+        bloqueAct = bloqueAct.getSuperior();
+    }
+
+    private void nuevaOperacion( ExpresionContext context ){
+        instrucciones.clear();
+        contextoExpresion = null;
+        contextOperacion = context;
+        operacionAct = new Operacion( context );
+    }
+
+    private void anidarOperacion( ExpresionContext context ){
+        ordenarExpresiones();
+        Operacion operacionAnt = operacionAct;
+        nuevaOperacion( context );
+        operacionAct.setSuperior( operacionAnt );
+        operacionAnt.addInstruccion( operacionAct );
+    }
+
+    private void nuevaExpresion( ExpresionContext context ) {
+        contextoExpresion = context;
+        operacionAct.addInstruccion( expresionAct );
+        expresionAct = new Expresion(context);
+    }
+
+    private void nuevoToken() { expresionAct.addToken( tokenAct ); }
+
+    //PRINCIPALES:
     public void evaluarToken(ASTNode nodo) {
 
             evaluarPuntuacion( nodo );
@@ -56,7 +125,7 @@ public class GroupingService {
             switch( nodo.getProdType() ) {
 
                 case FUNCION:
-                    evaluarFuncion();
+                    iniciarFuncion();
                     break;
 
                 case BLOQUE:
@@ -76,11 +145,11 @@ public class GroupingService {
                     break;
 
                 case IF:
-                    evaluarCondicion();
+                    iniciarCondicion();
                     break;
 
                 case FOR:
-                    evaluarCicloFor();
+                    iniciarFor();
                     break;
 
                 case FOR_INCREMENTO:
@@ -88,12 +157,11 @@ public class GroupingService {
                 break;
 
                 case WHILE:
-                    evaluarCiclo();
+                    iniciarWhile();
                     break;
 
                 case DECLARACION:
-                    evaluarDeclaracion();
-                    break;
+                    return; //SE PUEDE HACER CON LA TABLA DE SIMBOLOS
 
                 case ASIGNACION: INIT:
                     evaluarAsignacion();
@@ -123,8 +191,7 @@ public class GroupingService {
                             finBloque();
                         }
                         case SEMICOLON -> {
-                            expresionTypeAct = null;
-                            finExpresion();
+                            nuevaOperacion(contextOperacion);
                         }
                     }
                 return;
@@ -135,42 +202,75 @@ public class GroupingService {
                     nuevoBloque();
                 }
                 case LPAREN  -> {
-                    expresionesSinContexto.push(expresionAct);
-                    nuevaExpresion();
+                    nuevaExpresion(ExpresionContext.FOR);
                 }
                 case RPAREN  -> { //x = ((( 5 * (3+8) ) + 1));
                     Expresion expresion = expresionesSinContexto.pop();
-                    expresion.setContexto( expresionTypeAct );
-                    finExpresion();
+                    expresion.setContexto(contextoExpresion);
+                    instrucciones.put(contextoExpresion, expresionAct );
                 }
             }
 
     }
 
+    private void ordenarExpresiones() {
+
+    }
+
+    //CONTEXTO:
+     private void evaluarContexto(){
+
+     }
+
+    private void contextoCondicion(){
+
+    }
+
+
+
+    //EVALUACION:
+    private void iniciarFuncion(){
+        etiqContext = EtiqType.FUNC;
+        contextBloque = ExpresionContext.PROC;
+    }
+
+    private void iniciarWhile(){
+        etiqContext = EtiqType.LOOP;
+        contextBloque = ExpresionContext.WHILE;
+    }
+
+    private void iniciarFor() {
+        etiqContext = EtiqType.FOR;
+        contextBloque = ExpresionContext.FOR;
+    }
+
+    private void iniciarCondicion(){
+        etiqContext = EtiqType.COND;
+        nuevaOperacion( ExpresionContext.CONDICION );
+    }
+
     private void evaluarAccesoArray() {
-        expresionTypeAct = ExpresionType.ACCESO_ARREGLO;
-
-    }
-
-    private void evaluarCicloFor() {
-        expresionTypeAct = ExpresionType.FOR;
-
-    }
-
-    private void evaluarArgumentos() {
-
-
-    }
-
-    private void evaluarFlujo() {
+        nuevaOperacion( ExpresionContext.ACCESO_ARREGLO );
     }
 
     private void evaluarLlamada() {
+
     }
 
     private void evaluarInitArray() {
 
     }
+
+    private void evaluarArgumentos() {
+        nuevaOperacion(ExpresionContext.ARGUMENTOS);
+    }
+
+
+    private void evaluarFlujo() {
+        nuevaExpresion( ExpresionContext.FLUJO );
+    }
+
+
 
     //PLANTILLAS:
     private void evaluarDeclaracion(){
@@ -178,76 +278,30 @@ public class GroupingService {
     }
 
     private void evaluarAsignacion(){
-        nuevaExpresion();
-        expresionTypeAct = ExpresionType.ASIGNACION;
+        nuevaExpresion(ExpresionContext.FOR);
+        contextoExpresion = ExpresionContext.ASIGNACION;
 
 
-
-    }
-
-    private void evaluarFuncion(){
 
     }
 
     private void evaluarCalculo(){
 
         if( tipoAct.esOperador() ){
-            nuevaExpresion();
+            nuevaExpresion(ExpresionContext.FOR);
             //OPERACION LOGICA
                 if( tipoAct.esComparador() ){
-                    expresionTypeAct = ExpresionType.LOGICA;
+                    contextoExpresion = ExpresionContext.LOGICA;
 
 
                     return;
                 }
 
             //OPERACION ARITMETICA:
-            expresionTypeAct = ExpresionType.ARIMETICA;
+            contextoExpresion = ExpresionContext.ARIMETICA;
 
         }
 
 
     }
-
-    private void evaluarCondicion(){
-
-    }
-
-    private void evaluarCiclo(){
-
-    }
-
-
-
-//RUTINAS:
-    private void agregarToken() {
-        expresionAct.addToken( tokenAct );
-    }
-
-    private void nuevaExpresion() {
-        Expresion nuevaExpresion = new Expresion( expresionTypeAct );
-            if ( expresionAct != null )
-                expresionAct.setSubExpresion( nuevaExpresion );
-        expresionAct = nuevaExpresion;
-    }
-
-    private void finExpresion() {
-        expresionAct = expresionAct.getExpresionPadre();
-    }
-
-    private void guardarBloques(){
-        programa.agregarInstrucciones( bloqueRoot );
-    }
-
-    private void nuevoBloque(){
-        Bloque nuevoBloque = new Bloque();
-            if ( bloqueAct != null )
-                nuevoBloque.setBloquePadre( bloqueAct );
-        bloqueAct = nuevoBloque;
-    }
-
-    private void finBloque(){
-        bloqueAct = bloqueAct.getBloquePadre();
-    }
-
 }

@@ -1,7 +1,7 @@
 package com.compiler.engine.services;
 
-import com.compiler.models.Automata;
-import com.compiler.models.Estado;
+import com.interaction.graficable.Automata;
+import com.interaction.graficable.Estado;
 import com.compiler.models.tokensLexicos.Token;
 import com.compiler.models.tokensLexicos.TokenError;
 import com.compiler.models.tokensLexicos.types.EstadoType;
